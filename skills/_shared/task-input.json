@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.sdlc-factory.dev/task-input.json",
+  "title": "Uniform skill input envelope",
+  "type": "object",
+  "required": ["task", "goal", "params"],
+  "properties": {
+    "task": {
+      "type": "object",
+      "required": ["kind", "title"],
+      "properties": {
+        "kind": {"enum": ["feature", "bugfix", "refactor", "migration", "tests", "review", "incident", "discovery"]},
+        "title": {"type": "string", "maxLength": 300},
+        "description": {"type": "string", "maxLength": 20000},
+        "jira_key": {"type": "string", "pattern": "^[A-Z][A-Z0-9]+-\\d+$"},
+        "figma_url": {"type": "string", "pattern": "^https://(www\\.)?figma\\.com/"},
+        "sentry_issue": {"type": "string"},
+        "constraints": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "goal": {"type": "string", "maxLength": 500},
+    "params": {"type": "object"}
+  },
+  "additionalProperties": false
+}

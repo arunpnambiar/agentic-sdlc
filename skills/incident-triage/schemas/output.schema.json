@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "summary",
+    "severity",
+    "root_cause_hypotheses",
+    "regression_test_spec",
+    "open_questions"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string"
+    },
+    "severity": {
+      "enum": [
+        "sev1",
+        "sev2",
+        "sev3",
+        "sev4"
+      ]
+    },
+    "root_cause_hypotheses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "hypothesis",
+          "confidence",
+          "evidence"
+        ],
+        "properties": {
+          "hypothesis": {
+            "type": "string"
+          },
+          "confidence": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "stack_frames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "file",
+          "line"
+        ],
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "line": {
+            "type": "integer"
+          },
+          "function": {
+            "type": "string"
+          },
+          "in_app": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "impacted_endpoints": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "reproduction_steps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "regression_test_spec": {
+      "type": "string"
+    },
+    "doc_citations": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.sdlc-factory.dev/citation.json"
+      }
+    },
+    "open_questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "handoffs": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.sdlc-factory.dev/handoff.json"
+      }
+    }
+  },
+  "additionalProperties": false
+}

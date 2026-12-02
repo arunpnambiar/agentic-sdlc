@@ -1,0 +1,5 @@
+kind: incident
+title: "NullPointerException in EligibilityStatusWorker after release 2.14.0"
+repo_path: /workspace/pet-eligibility-check-status-worker
+sentry_issue: "PET-ELIG-9F2"
+environment: staging

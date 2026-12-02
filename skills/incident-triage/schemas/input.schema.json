@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "allOf": [
+    {
+      "$ref": "https://schemas.sdlc-factory.dev/task-input.json"
+    }
+  ],
+  "properties": {
+    "params": {
+      "type": "object",
+      "properties": {
+        "sentry_issue": {
+          "type": "string"
+        },
+        "time_window": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

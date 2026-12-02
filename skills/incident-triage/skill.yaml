@@ -1,0 +1,35 @@
+id: incident-triage
+name: Observability-Driven Incident Triage
+version: 1.0.0
+description: Pull live errors, stack traces and traces from Sentry/Grafana (read-only), reproduce UI issues with
+  Chrome DevTools/Playwright, correlate to code, rank root-cause hypotheses and specify a regression test.
+tier: worker
+writes_code: false
+allowed_tools:
+- sentry:*
+- grafana:*
+- chrome-devtools:*
+- playwright:*
+- workspace:list_files
+- workspace:read_file
+- workspace:search_text
+- github-read:*
+- postgres:*
+- atlassian:get*
+- atlassian:search*
+- atlassian:createJiraIssue
+- atlassian:addCommentToJiraIssue
+required_servers: []
+handoffs:
+- to: reverse-engineering
+  when: implicated code area needs mapping
+- to: code-generation
+  when: root cause is confirmed and a fix + regression test can be written
+verification:
+- schema
+- evidence_exists
+budget:
+  max_turns: 40
+  max_tool_calls: 150
+  max_refinements: 0
+  max_output_repairs: 2

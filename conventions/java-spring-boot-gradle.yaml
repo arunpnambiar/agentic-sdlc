@@ -1,0 +1,17 @@
+id: java-spring-boot-gradle
+priority: 30
+match: { ecosystem: jvm, frameworks_any: [spring-boot], build_tools: [gradle-wrapper] }
+gates:
+  - { name: format,  cmd: ["./gradlew", "--no-daemon", "-q", "spotlessApply"], required: false, timeout_s: 600 }
+  - { name: build-test, cmd: ["./gradlew", "--no-daemon", "build"], timeout_s: 1800 }
+idioms:
+  - Use the Java version and Spring Boot line already in the build; prefer records for DTOs/value objects and sealed interfaces for closed hierarchies.
+  - Constructor injection only (no field @Autowired); keep controllers thin, put logic in application services, persistence behind repositories/ports.
+  - Use virtual threads (spring.threads.virtual.enabled) for blocking I/O where the Boot version supports it; avoid ThreadLocal-heavy patterns.
+  - Configuration via @ConfigurationProperties records with validation; never hardcode URLs or credentials.
+  - Expose errors as RFC 9457 ProblemDetail via a single @RestControllerAdvice.
+layout: { domain: "<base>/domain", application: "<base>/application", adapters: "<base>/adapter/{in,out}", config: "<base>/config" }
+logging: SLF4J with structured JSON output (Boot structured logging / logstash encoder already in the build); MDC carries traceId/spanId via Micrometer Tracing + OpenTelemetry bridge.
+error_handling: Typed domain exceptions -> ProblemDetail at the edge; Resilience4j CircuitBreaker + Retry (exponential backoff + jitter) + TimeLimiter on outbound calls; idempotency keys on retried writes.
+testing: JUnit 5 + AssertJ; @WebMvcTest/@DataJpaTest slices; Testcontainers (with @ServiceConnection) for integration; Spring Cloud Contract or Pact for contracts.
+docs_libraries: [spring-boot, spring-framework, resilience4j, testcontainers-java, micrometer-tracing]

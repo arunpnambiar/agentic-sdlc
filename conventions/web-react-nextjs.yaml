@@ -1,0 +1,16 @@
+id: web-react-nextjs
+priority: 40
+match: { ecosystem: node, frameworks_any: [nextjs] }
+gates:
+  - { name: typecheck, cmd: ["npx", "--no-install", "tsc", "--noEmit"], timeout_s: 600 }
+  - { name: lint,      cmd: ["npm", "run", "--if-present", "lint"], timeout_s: 600 }
+  - { name: test,      cmd: ["npm", "test", "--if-present"], timeout_s: 1800 }
+  - { name: build,     cmd: ["npx", "--no-install", "next", "build"], timeout_s: 1800 }
+idioms:
+  - App Router; Server Components by default, `"use client"` only for interactive leaves; Server Actions/route handlers for mutations.
+  - Map Figma variables 1:1 to design tokens (CSS custom properties / Tailwind theme) - never hardcode hex values or pixel spacing that exists as a token.
+  - Reuse existing components (Code Connect mappings first); new components are accessible by default (semantic HTML, labels, focus order, `data-testid` on interactive elements).
+logging: Structured server logs via instrumentation.ts + OpenTelemetry; no console.log in shipped code.
+error_handling: error.tsx / not-found.tsx boundaries per segment; typed results from server actions; never leak stack traces to the client.
+testing: vitest + Testing Library for components; Playwright for E2E with role/label locators.
+docs_libraries: [next.js, react, tailwindcss, playwright]

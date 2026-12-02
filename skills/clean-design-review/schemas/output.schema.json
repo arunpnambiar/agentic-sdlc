@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "summary",
+    "findings",
+    "files_changed",
+    "open_questions"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "principle",
+          "severity",
+          "location",
+          "issue",
+          "fix_applied"
+        ],
+        "properties": {
+          "principle": {
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "minor",
+              "major",
+              "critical"
+            ]
+          },
+          "location": {
+            "type": "string"
+          },
+          "issue": {
+            "type": "string"
+          },
+          "suggestion": {
+            "type": "string"
+          },
+          "fix_applied": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "files_changed": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.sdlc-factory.dev/file-change.json"
+      }
+    },
+    "new_dependencies": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.sdlc-factory.dev/dependency.json"
+      }
+    },
+    "doc_citations": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.sdlc-factory.dev/citation.json"
+      }
+    },
+    "open_questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "handoffs": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.sdlc-factory.dev/handoff.json"
+      }
+    }
+  },
+  "additionalProperties": false
+}

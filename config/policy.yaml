@@ -1,0 +1,106 @@
+# Permission & HITL matrix. First matching rule wins (order matters: specific -> generic).
+# level:  read        -> auto-run, retryable, parallelizable
+#         write       -> human approval unless env is listed in auto_approve_in (never in production)
+#         destructive -> human approval, always (also triggered by a server's destructiveHint)
+#         deny        -> never runs; tool is hidden from the model
+# skills: restrict which skills may call a tool (others get DENY).
+# guards: argument-level checks applied before execution (defence in depth).
+version: 1
+environment: dev            # overridden per run by WorkRequest.environment
+default_unknown: write      # a tool nobody classified is never auto-run
+
+servers:
+  context7: { trust_annotations: true }
+  grafana:  { trust_annotations: true }    # server runs with --disable-write
+
+rules:
+  # ---------------- GitHub (read connection) ----------------
+  - { id: gh-read-all, server: github-read, tool: "*", level: read, reason: "read-only endpoint + read-only token" }
+
+  # ---------------- GitHub (write connection) ----------------
+  - { id: gh-deny-merge,  server: github-write, tool: "merge_*",           level: deny, reason: "humans merge" }
+  - { id: gh-deny-delete, server: github-write, tool: "delete_*",          level: deny }
+  - { id: gh-deny-repo,   server: github-write, tool: "*repository*",      level: deny }
+  - { id: gh-deny-wf,     server: github-write, tool: "*workflow*",        level: deny, reason: "CI is triggered by push, not by agents" }
+  - { id: gh-branch,      server: github-write, tool: "create_branch",     level: write, skills: [devsecops],
+      guards: [protected_branches], auto_approve_in: [sandbox, dev] }
+  - { id: gh-push,        server: github-write, tool: "push_files",        level: write, skills: [devsecops],
+      guards: [protected_branches, no_force_push] }
+  - { id: gh-file,        server: github-write, tool: "create_or_update_file", level: write, skills: [devsecops],
+      guards: [protected_branches] }
+  - { id: gh-pr,          server: github-write, tool: "create_pull_request", level: write, skills: [devsecops] }
+  - { id: gh-comment,     server: github-write, tool: "add_*comment*",     level: write,
+      skills: [devsecops, clean-design-review], auto_approve_in: [sandbox, dev] }
+  - { id: gh-review,      server: github-write, tool: "pull_request_review_write", level: write, skills: [clean-design-review] }
+  - { id: gh-read-on-rw,  server: github-write, tool: "get_*",             level: read }
+  - { id: gh-write-other, server: github-write, tool: "*",                 level: write }
+
+  # ---------------- Figma (design-to-code is read-only) ----------------
+  - { id: figma-read,  server: figma, tool: "get_*",  level: read }
+  - { id: figma-who,   server: figma, tool: "whoami", level: read }
+  - { id: figma-rules, server: figma, tool: "create_design_system_rules", level: read, reason: "returns text only" }
+  - { id: figma-deny,  server: figma, tool: "*",      level: deny, reason: "no canvas writes from the factory" }
+
+  # ---------------- Atlassian Rovo (Jira + Confluence) ----------------
+  - { id: atl-deny-delete, server: atlassian, tool: "*elete*",  level: deny }
+  - { id: atl-read-get,    server: atlassian, tool: "get*",     level: read }
+  - { id: atl-read-search, server: atlassian, tool: "search*",  level: read }
+  - { id: atl-read-lookup, server: atlassian, tool: "lookup*",  level: read }
+  - { id: atl-read-fetch,  server: atlassian, tool: "fetch",    level: read }
+  - { id: atl-read-user,   server: atlassian, tool: "atlassianUserInfo", level: read }
+  - { id: atl-adr,         server: atlassian, tool: "*ConfluencePage", level: write,
+      skills: [system-architecture, system-design], reason: "ADRs / LLD pages" }
+  - { id: atl-comment,     server: atlassian, tool: "addCommentToJiraIssue", level: write,
+      skills: [devsecops, clean-design-review, test-strategy, incident-triage], auto_approve_in: [sandbox, dev] }
+  - { id: atl-transition,  server: atlassian, tool: "transitionJiraIssue", level: write, skills: [devsecops] }
+  - { id: atl-create,      server: atlassian, tool: "createJiraIssue", level: write,
+      skills: [test-strategy, incident-triage, clean-design-review] }
+  - { id: atl-other,       server: atlassian, tool: "*", level: write }
+
+  # ---------------- Context7 (docs) ----------------
+  - { id: c7-read, server: context7, tool: "*", level: read }
+
+  # ---------------- Playwright / Chrome DevTools (isolated, local/preview origins only) ----------------
+  - { id: pw-observe, server: playwright, tool: "browser_snapshot",            level: read }
+  - { id: pw-console, server: playwright, tool: "browser_console_messages",    level: read }
+  - { id: pw-network, server: playwright, tool: "browser_network_requests",    level: read }
+  - { id: pw-shot,    server: playwright, tool: "browser_take_screenshot",     level: read }
+  - { id: pw-code,    server: playwright, tool: "browser_evaluate",            level: write, auto_approve_in: [sandbox] }
+  - { id: pw-runcode, server: playwright, tool: "browser_run_code",            level: write, auto_approve_in: [sandbox] }
+  - { id: pw-upload,  server: playwright, tool: "browser_file_upload",         level: deny }
+  - { id: pw-drive,   server: playwright, tool: "browser_*",                   level: write,
+      skills: [playwright-automation, incident-triage], auto_approve_in: [sandbox, dev, staging] }
+  - { id: cdt-read-list, server: chrome-devtools, tool: "list_*",      level: read }
+  - { id: cdt-read-get,  server: chrome-devtools, tool: "get_*",       level: read }
+  - { id: cdt-read-take, server: chrome-devtools, tool: "take_*",      level: read }
+  - { id: cdt-eval,      server: chrome-devtools, tool: "evaluate_script", level: write, auto_approve_in: [sandbox] }
+  - { id: cdt-drive,     server: chrome-devtools, tool: "*",           level: write,
+      skills: [playwright-automation, incident-triage], auto_approve_in: [sandbox, dev, staging] }
+
+  # ---------------- Observability ----------------
+  - { id: sentry-read-find,   server: sentry, tool: "find_*",   level: read }
+  - { id: sentry-read-get,    server: sentry, tool: "get_*",    level: read }
+  - { id: sentry-read-search, server: sentry, tool: "search_*", level: read }
+  - { id: sentry-read-who,    server: sentry, tool: "whoami",   level: read }
+  - { id: sentry-seer,        server: sentry, tool: "analyze_issue_with_seer", level: read, skills: [incident-triage] }
+  - { id: sentry-update,      server: sentry, tool: "update_issue", level: write, skills: [incident-triage] }
+  - { id: sentry-deny,        server: sentry, tool: "*", level: deny, reason: "no project/team/DSN changes" }
+  - { id: grafana-read,       server: grafana, tool: "*", level: read, reason: "server started with --disable-write" }
+
+  # ---------------- Databases: read-only, restricted skills, SQL guard ----------------
+  - { id: pg-sql, server: postgres, tool: "execute_sql", level: read, guards: [sql_read_only],
+      skills: [reverse-engineering, system-design, incident-triage] }
+  - { id: pg-meta, server: postgres, tool: "*", level: read, skills: [reverse-engineering, system-design, incident-triage] }
+  - { id: sb-sql,  server: supabase, tool: "execute_sql", level: read, guards: [sql_read_only],
+      skills: [reverse-engineering, system-design, incident-triage] }
+  - { id: sb-read-list, server: supabase, tool: "list_*",      level: read }
+  - { id: sb-read-get,  server: supabase, tool: "get_*",       level: read }
+  - { id: sb-docs,      server: supabase, tool: "search_docs", level: read }
+  - { id: sb-deny,      server: supabase, tool: "*",           level: deny, reason: "no migrations/deploys from agents" }
+  - { id: mdb-read-find,  server: mongodb, tool: "find",      level: read }
+  - { id: mdb-read-agg,   server: mongodb, tool: "aggregate", level: read }
+  - { id: mdb-read-count, server: mongodb, tool: "count",     level: read }
+  - { id: mdb-read-list,  server: mongodb, tool: "list-*",    level: read }
+  - { id: mdb-read-schema, server: mongodb, tool: "collection-*", level: read }
+  - { id: mdb-explain,    server: mongodb, tool: "explain",   level: read }
+  - { id: mdb-deny,       server: mongodb, tool: "*",         level: deny }

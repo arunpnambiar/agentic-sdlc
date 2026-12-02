@@ -1,0 +1,63 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sdlc-factory"
+version = "0.1.0"
+description = "Agentic SDLC Orchestrator: multi-agent, MCP-native, stack-agnostic software delivery engine"
+readme = "README.md"
+requires-python = ">=3.12"
+license = { file = "LICENSE" }
+authors = [{ name = "Arun P" }]
+dependencies = [
+  "mcp>=2.3,<3",            # official MCP SDK v2 (speaks spec 2026-07-28 + 2025-era servers)
+  "httpx2>=2.13",           # HTTP client used by MCP SDK v2 streamable_http_client
+  "pydantic>=2.13",
+  "pyyaml>=6.0.3",
+  "jsonschema>=4.26",
+  "referencing>=0.36",
+  "structlog>=26.1",
+  "opentelemetry-api>=1.45",
+  "opentelemetry-sdk>=1.45",
+  "anyio>=4.15",
+]
+
+[project.optional-dependencies]
+anthropic = ["anthropic>=2.14"]
+otlp = ["opentelemetry-exporter-otlp-proto-http>=1.45"]
+dev = ["pytest>=9.1", "pytest-asyncio>=1.5", "ruff>=0.17", "mypy>=2.3", "types-PyYAML"]
+
+[project.scripts]
+sdlc-factory = "sdlc_factory.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sdlc_factory"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "ASYNC", "S", "SIM", "RUF", "PL"]
+ignore = ["S101", "S603", "PLR0913", "PLR0917", "PLR0915", "PLR2004", "PLR0911", "PLR0912", "RUF012"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "PLR", "ASYNC"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+packages = ["sdlc_factory"]
+mypy_path = "src"
+warn_unused_ignores = false
+
+[[tool.mypy.overrides]]
+module = ["anthropic.*", "jsonschema.*"]
+ignore_missing_imports = true

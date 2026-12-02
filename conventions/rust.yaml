@@ -1,0 +1,14 @@
+id: rust
+priority: 20
+match: { ecosystem: rust }
+gates:
+  - { name: format, cmd: ["cargo", "fmt", "--all"], timeout_s: 120 }
+  - { name: lint,   cmd: ["cargo", "clippy", "--all-targets", "--", "-D", "warnings"], timeout_s: 1200 }
+  - { name: test,   cmd: ["cargo", "test", "--all"], timeout_s: 1800 }
+idioms:
+  - thiserror for library errors, anyhow only in binaries; no unwrap/expect on fallible I/O paths.
+  - tracing + tracing-opentelemetry for structured spans; tokio with bounded channels.
+logging: tracing with JSON subscriber.
+error_handling: Result-based; map to HTTP responses at the edge (axum IntoResponse).
+testing: unit tests in-module, integration tests in tests/, proptest for invariants.
+docs_libraries: [tokio, axum, tracing]

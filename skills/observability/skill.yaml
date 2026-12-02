@@ -1,0 +1,22 @@
+id: observability
+name: Structured Logging & Observability
+version: 1.0.0
+description: Wire structured JSON logging with correlation/trace ids, RED/USE metrics and OpenTelemetry tracing
+  into new or changed services, using the stack's idiomatic libraries.
+tier: worker
+writes_code: true
+allowed_tools:
+- workspace:*
+- context7:*
+- grafana:*
+required_servers: []
+handoffs: []
+verification:
+- schema
+- grounding
+- convention_gates
+budget:
+  max_turns: 40
+  max_tool_calls: 150
+  max_refinements: 3
+  max_output_repairs: 2

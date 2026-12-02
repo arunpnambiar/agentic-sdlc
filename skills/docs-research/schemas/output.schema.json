@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "libraries",
+    "doc_citations",
+    "open_questions"
+  ],
+  "properties": {
+    "libraries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "detected_version",
+          "latest_stable",
+          "status"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "library_id": {
+            "type": "string"
+          },
+          "detected_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "latest_stable": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "current",
+              "outdated",
+              "eol",
+              "unknown"
+            ]
+          },
+          "breaking_changes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recommended_apis": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "deprecated_apis_in_use": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "api",
+                "location",
+                "replacement"
+              ],
+              "properties": {
+                "api": {
+                  "type": "string"
+                },
+                "location": {
+                  "type": "string"
+                },
+                "replacement": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "doc_citations": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.sdlc-factory.dev/citation.json"
+      },
+      "minItems": 1
+    },
+    "open_questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "additionalProperties": false
+}

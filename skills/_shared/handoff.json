@@ -1,0 +1,11 @@
+{
+  "$id": "https://schemas.sdlc-factory.dev/handoff.json",
+  "type": "object",
+  "required": ["to", "reason"],
+  "properties": {
+    "to": {"type": "string", "description": "skill id; must be allow-listed in this skill's manifest"},
+    "reason": {"type": "string", "maxLength": 500},
+    "params": {"type": "object"}
+  },
+  "additionalProperties": false
+}

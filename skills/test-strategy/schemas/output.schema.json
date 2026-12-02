@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "summary",
+    "scenarios",
+    "coverage_gaps",
+    "open_questions"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string"
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "ac_ids",
+          "level",
+          "title",
+          "priority"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "ac_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "level": {
+            "enum": [
+              "unit",
+              "integration",
+              "contract",
+              "e2e",
+              "api",
+              "performance",
+              "security"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "priority": {
+            "enum": [
+              "P0",
+              "P1",
+              "P2",
+              "P3"
+            ]
+          },
+          "data": {
+            "type": "string"
+          },
+          "edge_cases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "coverage_gaps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "performance_plan": {
+      "type": "object"
+    },
+    "doc_citations": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.sdlc-factory.dev/citation.json"
+      }
+    },
+    "open_questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "handoffs": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.sdlc-factory.dev/handoff.json"
+      }
+    }
+  },
+  "additionalProperties": false
+}

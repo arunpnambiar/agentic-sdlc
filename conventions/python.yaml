@@ -1,0 +1,18 @@
+id: python
+priority: 20
+match: { ecosystem: python }
+gates:
+  - { name: format, cmd: ["ruff", "format", "."], timeout_s: 120 }
+  - { name: lint,   cmd: ["ruff", "check", "."], timeout_s: 300 }
+  - { name: typecheck, cmd: ["mypy", "."], required: false, timeout_s: 600 }
+  - { name: test,   cmd: ["{python}", "-m", "pytest", "-q", "-x"], timeout_s: 1800 }
+idioms:
+  - Target the requires-python floor; use modern typing (PEP 604 unions, builtin generics, TypeAlias/`type` statements where supported).
+  - Pydantic v2 models at boundaries; plain dataclasses/protocols inside the domain.
+  - async I/O end-to-end in async services (no blocking calls on the event loop; use asyncio.TaskGroup for fan-out).
+  - Dependency direction - domain <- application <- adapters; no framework imports in the domain.
+layout: { domain: "src/<pkg>/domain", application: "src/<pkg>/application", adapters: "src/<pkg>/adapters", tests: "tests/" }
+logging: structlog (or stdlib logging + JSON formatter) with contextvars-bound correlation ids; OpenTelemetry instrumentation for the web framework and HTTP clients.
+error_handling: Exception hierarchy per bounded context; map to HTTP problem responses at the edge; tenacity/stamina for retries with jitter; circuit breakers around remote calls.
+testing: pytest + pytest-asyncio; hypothesis for property tests on pure logic; testcontainers for adapters; schemathesis for OpenAPI contract fuzzing.
+docs_libraries: [fastapi, pydantic, sqlalchemy, pytest, structlog, opentelemetry-python]

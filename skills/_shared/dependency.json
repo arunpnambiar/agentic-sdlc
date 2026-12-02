@@ -1,0 +1,11 @@
+{
+  "$id": "https://schemas.sdlc-factory.dev/dependency.json",
+  "type": "object",
+  "required": ["name", "version", "reason"],
+  "properties": {
+    "name": {"type": "string"},
+    "version": {"type": "string", "description": "exact latest-stable version verified via docs/registry in this run"},
+    "reason": {"type": "string"}
+  },
+  "additionalProperties": false
+}

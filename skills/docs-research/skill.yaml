@@ -1,0 +1,22 @@
+id: docs-research
+name: Continuous Technology & Docs Research
+version: 1.0.0
+description: Fetch version-specific official docs, release notes and changelogs (Context7) for libraries in scope;
+  report latest stable vs detected versions, deprecations in use, and the exact APIs to use - every claim cited.
+tier: fast
+writes_code: false
+allowed_tools:
+- context7:*
+- workspace:read_file
+- workspace:search_text
+- workspace:list_files
+required_servers: []
+handoffs: []
+verification:
+- schema
+- evidence_exists
+budget:
+  max_turns: 40
+  max_tool_calls: 150
+  max_refinements: 0
+  max_output_repairs: 2

@@ -1,0 +1,107 @@
+{
+  "$comment": "SDLC Factory MCP servers. Least privilege by construction: analysis skills use *read-only* connections; write-capable connections are separate entries with separately scoped credentials, and every write goes through policy.yaml + HITL. ${VAR} values come from a secret manager at runtime; a server with a missing secret is disabled, not crashed.",
+  "mcpServers": {
+    "github-read": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/readonly",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_READ_TOKEN}",
+        "X-MCP-Toolsets": "repos,issues,pull_requests,actions,code_security,dependabot",
+        "X-MCP-Readonly": "true"
+      },
+      "description": "Fine-grained PAT / GitHub App token: contents:read, issues:read, pull_requests:read, actions:read, security_events:read"
+    },
+    "github-write": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_WRITE_TOKEN}",
+        "X-MCP-Toolsets": "repos,pull_requests,issues",
+        "X-MCP-Exclude-Tools": "merge_pull_request,delete_file,fork_repository,create_repository"
+      },
+      "description": "GitHub App installation token scoped to target repos: contents:write (factory/* branches via ruleset), pull_requests:write, issues:write. Merge is excluded at the server.",
+      "max_concurrency": 2
+    },
+    "figma": {
+      "type": "http",
+      "url": "https://mcp.figma.com/mcp",
+      "headers": { "Authorization": "Bearer ${FIGMA_OAUTH_TOKEN}" },
+      "description": "Remote Figma MCP (OAuth). Read tools only are permitted by policy; canvas-write tools are denied."
+    },
+    "atlassian": {
+      "type": "http",
+      "url": "https://mcp.atlassian.com/v1/mcp/authv2",
+      "headers": { "Authorization": "Bearer ${ATLASSIAN_OAUTH_TOKEN}" },
+      "description": "Atlassian Rovo MCP (Jira + Confluence), OAuth 2.1. For headless service accounts use https://mcp.atlassian.com/v1/mcp with an admin-enabled API token."
+    },
+    "context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp",
+      "headers": { "CONTEXT7_API_KEY": "${CONTEXT7_API_KEY}" },
+      "description": "Version-specific library docs (resolve-library-id, query-docs)."
+    },
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y", "@playwright/mcp@latest",
+        "--headless", "--isolated",
+        "--caps", "testing,network",
+        "--allowed-origins", "${E2E_ALLOWED_ORIGINS:-http://localhost:*;http://127.0.0.1:*}",
+        "--test-id-attribute", "data-testid",
+        "--codegen", "typescript",
+        "--output-dir", ".factory/playwright"
+      ],
+      "description": "Ephemeral headless browser for E2E generation against local/preview envs only.",
+      "max_concurrency": 2,
+      "timeout_s": 120
+    },
+    "chrome-devtools": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "chrome-devtools-mcp@latest", "--headless", "--isolated"],
+      "description": "Console/network/performance inspection for UI bug reproduction.",
+      "max_concurrency": 1,
+      "timeout_s": 120
+    },
+    "sentry": {
+      "type": "http",
+      "url": "https://mcp.sentry.dev/mcp",
+      "headers": { "Authorization": "Bearer ${SENTRY_OAUTH_TOKEN}" },
+      "description": "Issues, events, stack traces, traces. No server-side read-only switch -> enforced by policy.yaml."
+    },
+    "grafana": {
+      "type": "stdio",
+      "command": "mcp-grafana",
+      "args": ["--disable-write"],
+      "env": {
+        "GRAFANA_URL": "${GRAFANA_URL}",
+        "GRAFANA_SERVICE_ACCOUNT_TOKEN": "${GRAFANA_SA_TOKEN}"
+      },
+      "description": "Dashboards, Prometheus/Loki queries. --disable-write = server-side read-only; service account has Viewer role."
+    },
+    "postgres": {
+      "type": "stdio",
+      "command": "postgres-mcp",
+      "args": ["--access-mode=restricted"],
+      "env": { "DATABASE_URI": "${PG_READONLY_URI}" },
+      "description": "Postgres MCP Pro in restricted (read-only) mode, connecting as a SELECT-only role to a replica.",
+      "enabled": true
+    },
+    "supabase": {
+      "type": "http",
+      "url": "https://mcp.supabase.com/mcp?project_ref=${SUPABASE_PROJECT_REF}&read_only=true&features=database,docs",
+      "headers": { "Authorization": "Bearer ${SUPABASE_ACCESS_TOKEN}" },
+      "description": "Project-scoped, read-only (queries execute as a read-only Postgres user).",
+      "enabled": false
+    },
+    "mongodb": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "mongodb-mcp-server@latest", "--readOnly"],
+      "env": { "MDB_MCP_CONNECTION_STRING": "${MONGODB_READONLY_URI}" },
+      "description": "Read, connect and metadata operations only.",
+      "enabled": false
+    }
+  }
+}

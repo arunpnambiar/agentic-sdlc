@@ -1,0 +1,14 @@
+id: dotnet
+priority: 20
+match: { ecosystem: dotnet }
+gates:
+  - { name: format, cmd: ["dotnet", "format"], timeout_s: 600 }
+  - { name: build,  cmd: ["dotnet", "build", "-warnaserror"], timeout_s: 1200 }
+  - { name: test,   cmd: ["dotnet", "test", "--no-build"], timeout_s: 1800 }
+idioms:
+  - Minimal APIs or controllers per existing style; records for DTOs; nullable reference types enabled.
+  - Options pattern for configuration; IHttpClientFactory + Microsoft.Extensions.Http.Resilience for outbound calls.
+logging: ILogger with source-generated LoggerMessage; OpenTelemetry .NET for traces/metrics.
+error_handling: ProblemDetails middleware; typed domain exceptions; resilience pipelines (retry with jitter, circuit breaker, timeout).
+testing: xUnit + FluentAssertions per repo; WebApplicationFactory; Testcontainers for .NET.
+docs_libraries: [aspnetcore, efcore, opentelemetry-dotnet]

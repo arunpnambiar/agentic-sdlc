@@ -1,0 +1,22 @@
+id: code-generation
+name: Polyglot Code Generation & Figma-to-Code (Clean/OOP)
+version: 1.0.0
+description: Implement an approved design in the detected stack - backend and/or UI. UI mode translates Figma variables/components (via Figma MCP) into tokens and components. Enforces SOLID/clean architecture and ships unit tests; output is verified by build/lint/test gates and refined on failure.
+tier: worker
+writes_code: true
+allowed_tools:
+  - "workspace:*"
+  - "figma:get_*"
+  - "figma:whoami"
+  - "context7:*"
+  - "github-read:get_file_contents"
+  - "github-read:search_code"
+  - "atlassian:get*"
+required_servers: []
+handoffs:
+  - { to: observability, when: "new service/endpoint/consumer needs logging, metrics and tracing wiring" }
+  - { to: resilience, when: "new outbound calls, queues or persistence need timeouts/retries/breakers" }
+  - { to: clean-design-review, when: "change is large (> ~400 lines) or crosses module boundaries" }
+  - { to: docs-research, when: "an API you need is not yet grounded by a citation" }
+verification: [schema, grounding, convention_gates]
+budget: { max_turns: 60, max_tool_calls: 200, max_refinements: 3, max_output_repairs: 2 }

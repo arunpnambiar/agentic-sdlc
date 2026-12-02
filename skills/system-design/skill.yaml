@@ -1,0 +1,30 @@
+id: system-design
+name: System Design (LLD)
+version: 1.0.0
+description: 'Low-level design aligned to Jira acceptance criteria: API specs (OpenAPI/GraphQL/gRPC/AsyncAPI), schema
+  changes with backward-compatible migrations, caching, component interfaces and Mermaid sequence flows.'
+tier: worker
+writes_code: false
+allowed_tools:
+- workspace:list_files
+- workspace:read_file
+- workspace:search_text
+- atlassian:get*
+- atlassian:search*
+- atlassian:*ConfluencePage
+- context7:*
+- postgres:*
+required_servers: []
+handoffs:
+- to: docs-research
+  when: an API/library choice needs version-specific grounding
+- to: test-strategy
+  when: design is ready for test derivation
+verification:
+- schema
+- evidence_exists
+budget:
+  max_turns: 40
+  max_tool_calls: 150
+  max_refinements: 0
+  max_output_repairs: 2

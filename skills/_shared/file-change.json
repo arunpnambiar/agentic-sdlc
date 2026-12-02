@@ -1,0 +1,11 @@
+{
+  "$id": "https://schemas.sdlc-factory.dev/file-change.json",
+  "type": "object",
+  "required": ["path", "change", "purpose"],
+  "properties": {
+    "path": {"type": "string", "pattern": "^[^/].*"},
+    "change": {"enum": ["added", "modified", "deleted"]},
+    "purpose": {"type": "string", "maxLength": 400}
+  },
+  "additionalProperties": false
+}

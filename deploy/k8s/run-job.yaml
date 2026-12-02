@@ -1,0 +1,56 @@
+# One Kubernetes Job per factory run: horizontal scale = N concurrent Jobs. The orchestrator persists
+# every transition, so a retried Job resumes the run (`run --resume <run_id>`).
+# Playwright MCP runs as a native sidecar (K8s >= 1.29) on loopback; in this deployment override the
+# `playwright` entry of mcp.json with: {"type": "http", "url": "http://127.0.0.1:8931/mcp"}.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  generateName: sdlc-factory-run-
+  labels: { app: sdlc-factory }
+spec:
+  backoffLimit: 2
+  activeDeadlineSeconds: 14400
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata: { labels: { app: sdlc-factory } }
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, fsGroup: 10001, seccompProfile: { type: RuntimeDefault } }
+      initContainers:
+        - name: playwright-mcp              # native sidecar: lives for the Job's lifetime
+          restartPolicy: Always
+          image: mcr.microsoft.com/playwright:v1.56.0-noble   # pin to the version validated in CI
+          command: ["npx", "-y", "@playwright/mcp@latest", "--headless", "--isolated",
+                    "--port", "8931", "--host", "127.0.0.1", "--caps", "testing,network"]
+          resources: { requests: { cpu: 500m, memory: 1Gi }, limits: { cpu: "2", memory: 3Gi } }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+      containers:
+        - name: orchestrator
+          image: ghcr.io/acme/sdlc-factory:0.1.0
+          args: ["run", "--request", "/requests/request.yaml", "--state-dir", "/work/.factory"]
+          envFrom: [{ secretRef: { name: sdlc-factory-mcp-secrets } }]   # synced by External Secrets
+          env:
+            - { name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://otel-collector.observability:4318" }
+            - { name: E2E_ALLOWED_ORIGINS, value: "http://127.0.0.1:*;https://*.preview.acme.dev" }
+          resources: { requests: { cpu: 500m, memory: 1Gi }, limits: { cpu: "2", memory: 4Gi } }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: { drop: [ALL] } }
+          volumeMounts:
+            - { name: work, mountPath: /work }
+            - { name: tmp, mountPath: /tmp }
+            - { name: request, mountPath: /requests, readOnly: true }
+      volumes:
+        - { name: work, emptyDir: { sizeLimit: 20Gi } }
+        - { name: tmp, emptyDir: {} }
+        - { name: request, configMap: { name: sdlc-factory-request } }
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata: { name: sdlc-factory-egress }
+spec:
+  podSelector: { matchLabels: { app: sdlc-factory } }
+  policyTypes: [Egress]
+  egress:
+    - ports: [{ port: 443, protocol: TCP }]   # MCP endpoints + LLM API, via an egress proxy allow-list
+    - to: [{ namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: observability } } }]
+    - ports: [{ port: 53, protocol: UDP }]

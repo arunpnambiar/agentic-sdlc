@@ -1,0 +1,25 @@
+id: devsecops
+name: DevSecOps & CI/CD
+version: 1.0.0
+description: 'Production readiness: SAST, dependency and secret scanning, container hardening, CI/CD pipeline templates
+  for the detected stack, then push the run branch and open a PR via GitHub MCP (human-approved).'
+tier: worker
+writes_code: true
+allowed_tools:
+- workspace:*
+- github-read:*
+- github-write:*
+- atlassian:addCommentToJiraIssue
+- atlassian:transitionJiraIssue
+- context7:*
+required_servers: []
+handoffs: []
+verification:
+- schema
+- grounding
+- convention_gates
+budget:
+  max_turns: 40
+  max_tool_calls: 150
+  max_refinements: 3
+  max_output_repairs: 2

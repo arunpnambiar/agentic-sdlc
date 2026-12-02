@@ -1,0 +1,21 @@
+id: resilience
+name: Resilient Exception Handling
+version: 1.0.0
+description: Introduce centralized error handling, typed domain exceptions, timeouts, retries with exponential backoff
+  + jitter, circuit breakers, bulkheads and graceful degradation on the changed code paths.
+tier: worker
+writes_code: true
+allowed_tools:
+- workspace:*
+- context7:*
+required_servers: []
+handoffs: []
+verification:
+- schema
+- grounding
+- convention_gates
+budget:
+  max_turns: 40
+  max_tool_calls: 150
+  max_refinements: 3
+  max_output_repairs: 2

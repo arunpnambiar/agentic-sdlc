@@ -1,0 +1,6 @@
+{
+  "$id": "https://schemas.sdlc-factory.dev/evidence.json",
+  "type": "array",
+  "minItems": 1,
+  "items": {"type": "string", "pattern": "^[^\\s:]+:\\d+(-\\d+)?$", "description": "path:line or path:start-end in the workspace"}
+}

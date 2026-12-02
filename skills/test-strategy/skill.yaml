@@ -1,0 +1,28 @@
+id: test-strategy
+name: Test Plan & Strategy Generation
+version: 1.0.0
+description: Derive a risk-based test plan (unit, integration, contract, E2E, performance, security, edge cases)
+  from Jira acceptance criteria, the design and the generated code; files gaps as Jira sub-tasks when asked.
+tier: worker
+writes_code: false
+allowed_tools:
+- workspace:list_files
+- workspace:read_file
+- workspace:search_text
+- atlassian:get*
+- atlassian:search*
+- atlassian:createJiraIssue
+- atlassian:addCommentToJiraIssue
+- context7:*
+required_servers: []
+handoffs:
+- to: playwright-automation
+  when: there is an HTTP or UI surface to automate
+verification:
+- schema
+- evidence_exists
+budget:
+  max_turns: 40
+  max_tool_calls: 150
+  max_refinements: 0
+  max_output_repairs: 2

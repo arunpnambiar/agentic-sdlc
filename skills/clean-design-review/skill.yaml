@@ -1,0 +1,24 @@
+id: clean-design-review
+name: OOP & Clean Design Review
+version: 1.0.0
+description: Review the change set against SOLID, clean/hexagonal architecture and language idioms; apply safe,
+  behaviour-preserving refactors directly and post the remaining findings as PR review comments.
+tier: worker
+writes_code: true
+allowed_tools:
+- workspace:*
+- github-read:*
+- github-write:add_*comment*
+- github-write:pull_request_review_write
+- context7:*
+required_servers: []
+handoffs: []
+verification:
+- schema
+- grounding
+- convention_gates
+budget:
+  max_turns: 40
+  max_tool_calls: 150
+  max_refinements: 3
+  max_output_repairs: 2

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "allOf": [{"$ref": "https://schemas.sdlc-factory.dev/task-input.json"}],
+  "properties": {
+    "params": {
+      "type": "object",
+      "properties": {
+        "focus_paths": {"type": "array", "items": {"type": "string"}},
+        "include_migration_plan": {"type": "boolean"},
+        "max_depth": {"type": "integer", "minimum": 1, "maximum": 10}
+      },
+      "additionalProperties": false
+    }
+  }
+}

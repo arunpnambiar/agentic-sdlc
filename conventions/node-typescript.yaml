@@ -1,0 +1,15 @@
+id: node-typescript
+priority: 20
+match: { ecosystem: node, languages: [typescript] }
+gates:
+  - { name: typecheck, cmd: ["npx", "--no-install", "tsc", "--noEmit"], timeout_s: 600 }
+  - { name: lint,      cmd: ["npm", "run", "--if-present", "lint"], timeout_s: 600 }
+  - { name: test,      cmd: ["npm", "test", "--if-present"], timeout_s: 1800 }
+idioms:
+  - strict TypeScript (no `any`, `unknown` + narrowing at boundaries); ESM modules; Node LTS APIs (fetch, AbortSignal.timeout, node:test where used).
+  - Validate all external input with the schema library already in the repo (zod/valibot/typebox) and derive types from schemas.
+  - Keep framework code (Nest modules, Express routers) in adapters; domain is plain TypeScript.
+logging: pino (or the repo's logger) with JSON output and OpenTelemetry context injection; one child logger per request.
+error_handling: Discriminated-union results or typed Error subclasses with `cause`; central error middleware/filter; retries with backoff + jitter via the repo's resilience library (e.g. cockatiel).
+testing: vitest/jest per repo; supertest for HTTP; Playwright for E2E; Pact for consumer contracts.
+docs_libraries: [typescript, nodejs, nestjs, zod, vitest, pino]

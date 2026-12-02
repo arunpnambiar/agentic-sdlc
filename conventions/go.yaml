@@ -1,0 +1,16 @@
+id: go
+priority: 20
+match: { ecosystem: go }
+gates:
+  - { name: format, cmd: ["gofmt", "-w", "."], timeout_s: 120 }
+  - { name: vet,    cmd: ["go", "vet", "./..."], timeout_s: 600 }
+  - { name: build,  cmd: ["go", "build", "./..."], timeout_s: 900 }
+  - { name: test,   cmd: ["go", "test", "./..."], timeout_s: 1800 }
+idioms:
+  - Accept interfaces, return structs; small interfaces defined by the consumer; context.Context first parameter on every I/O path.
+  - log/slog for structured logging; errors wrapped with %w and checked with errors.Is/As.
+  - Bounded concurrency with errgroup + semaphores; no goroutine without an owner and a cancellation path.
+logging: slog JSON handler with trace ids from OpenTelemetry context.
+error_handling: Sentinel/typed errors; wrap with context; retries with backoff + jitter; gobreaker or equivalent for remote calls.
+testing: table-driven tests, testify only if already used, testcontainers-go for adapters.
+docs_libraries: [go, opentelemetry-go]

@@ -1,0 +1,4 @@
+kind: discovery
+title: "Map the legacy billing monolith and propose a modular-monolith target"
+repo_path: /workspace/legacy-billing
+environment: sandbox

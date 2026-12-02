@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["summary", "components", "dependency_graph_mermaid", "business_rules", "risks", "open_questions"],
+  "properties": {
+    "summary": {"type": "string", "maxLength": 4000},
+    "components": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "path", "responsibility", "evidence"],
+        "properties": {
+          "name": {"type": "string"},
+          "path": {"type": "string"},
+          "responsibility": {"type": "string"},
+          "entrypoints": {"type": "array", "items": {"type": "string"}},
+          "depends_on": {"type": "array", "items": {"type": "string"}},
+          "evidence": {"$ref": "https://schemas.sdlc-factory.dev/evidence.json"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "dependency_graph_mermaid": {"type": "string", "pattern": "^(flowchart|graph) "},
+    "data_model": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["entity", "source"],
+        "properties": {
+          "entity": {"type": "string"},
+          "source": {"enum": ["orm", "migration", "live-schema", "document-sample"]},
+          "fields": {"type": "array", "items": {"type": "string"}},
+          "relations": {"type": "array", "items": {"type": "string"}},
+          "drift": {"type": "string", "description": "code vs live schema differences"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "api_contracts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "name", "location"],
+        "properties": {
+          "kind": {"enum": ["rest", "graphql", "grpc", "event", "cli", "batch"]},
+          "name": {"type": "string"},
+          "location": {"type": "string"},
+          "operations": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": false
+      }
+    },
+    "business_rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["rule", "evidence"],
+        "properties": {
+          "rule": {"type": "string", "maxLength": 600},
+          "acceptance_criteria": {"type": "array", "items": {"type": "string"}},
+          "evidence": {"$ref": "https://schemas.sdlc-factory.dev/evidence.json"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["risk", "severity"],
+        "properties": {
+          "risk": {"type": "string"},
+          "severity": {"enum": ["low", "medium", "high", "critical"]},
+          "evidence": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": false
+      }
+    },
+    "migration_plan": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["phase", "goal", "steps", "rollback"],
+        "properties": {
+          "phase": {"type": "integer", "minimum": 1},
+          "goal": {"type": "string"},
+          "steps": {"type": "array", "items": {"type": "string"}},
+          "rollback": {"type": "string"},
+          "risk": {"enum": ["low", "medium", "high"]}
+        },
+        "additionalProperties": false
+      }
+    },
+    "doc_citations": {"type": "array", "items": {"$ref": "https://schemas.sdlc-factory.dev/citation.json"}},
+    "open_questions": {"type": "array", "items": {"type": "string"}},
+    "handoffs": {"type": "array", "items": {"$ref": "https://schemas.sdlc-factory.dev/handoff.json"}}
+  },
+  "additionalProperties": false
+}

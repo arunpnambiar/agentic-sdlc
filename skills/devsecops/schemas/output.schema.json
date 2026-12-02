@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "summary",
+    "files_changed",
+    "security_scans",
+    "pull_request",
+    "open_questions"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string"
+    },
+    "security_scans": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "tool",
+          "result"
+        ],
+        "properties": {
+          "tool": {
+            "type": "string"
+          },
+          "result": {
+            "enum": [
+              "pass",
+              "fail",
+              "not-run"
+            ]
+          },
+          "high_or_critical": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "ci_changes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "pull_request": {
+      "type": "object",
+      "required": [
+        "status",
+        "title",
+        "body"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "opened",
+            "proposed"
+          ]
+        },
+        "number": {
+          "type": "integer"
+        },
+        "url": {
+          "type": "string"
+        },
+        "branch": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "body": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "files_changed": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.sdlc-factory.dev/file-change.json"
+      }
+    },
+    "new_dependencies": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.sdlc-factory.dev/dependency.json"
+      }
+    },
+    "doc_citations": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.sdlc-factory.dev/citation.json"
+      }
+    },
+    "open_questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "handoffs": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.sdlc-factory.dev/handoff.json"
+      }
+    }
+  },
+  "additionalProperties": false
+}

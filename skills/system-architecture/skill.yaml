@@ -1,0 +1,28 @@
+id: system-architecture
+name: System Architecture
+version: 1.0.0
+description: Produce a target distributed architecture (microservices, event-driven, serverless or modular monolith),
+  C4 context/container diagrams in Mermaid, scaling strategy, NFR targets and ADRs published to Confluence.
+tier: planner
+writes_code: false
+allowed_tools:
+- workspace:list_files
+- workspace:read_file
+- workspace:search_text
+- github-read:*
+- atlassian:get*
+- atlassian:search*
+- atlassian:*ConfluencePage
+- context7:*
+required_servers: []
+handoffs:
+- to: system-design
+  when: each bounded context/service that changes needs an LLD
+verification:
+- schema
+- evidence_exists
+budget:
+  max_turns: 40
+  max_tool_calls: 150
+  max_refinements: 0
+  max_output_repairs: 2

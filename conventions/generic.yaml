@@ -1,0 +1,11 @@
+id: generic
+priority: 0
+match: {}
+gates: []
+idioms:
+  - Follow the existing code style, structure and naming in the repository; when in doubt, copy the nearest neighbour.
+  - Keep functions small and single-purpose; isolate I/O at the edges; depend on abstractions at module boundaries.
+  - Every change ships with automated tests at the lowest effective level.
+logging: Structured (JSON) logs with a correlation/trace id on every line; never log secrets or PII.
+error_handling: Typed domain errors; translate at boundaries; never swallow exceptions silently.
+testing: Unit tests for logic, integration tests for adapters, contract tests for APIs.

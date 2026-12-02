@@ -1,0 +1,13 @@
+kind: feature
+title: "Show EMI options on checkout for orders above INR 3,000"
+description: |
+  As a shopper I want to see EMI plans at checkout so that I can split large payments.
+  Acceptance criteria are in Jira; visual design in Figma.
+repo_path: /workspace/checkout-service
+base_ref: main
+jira_key: PAY-1423
+figma_url: https://www.figma.com/design/AbCdEf123/Checkout?node-id=1205-4410
+environment: dev
+constraints:
+  - "No new payment SDKs without security review"
+  - "p99 latency of /checkout/quote must stay < 250 ms"

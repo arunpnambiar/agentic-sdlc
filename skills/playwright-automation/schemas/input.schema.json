@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "allOf": [{"$ref": "https://schemas.sdlc-factory.dev/task-input.json"}],
+  "properties": {
+    "params": {
+      "type": "object",
+      "properties": {
+        "mode": {"enum": ["ui", "api"]},
+        "base_url": {"type": "string", "pattern": "^https?://(localhost|127\\.0\\.0\\.1|[a-z0-9-]+\\.preview\\.)"},
+        "flows": {"type": "array", "items": {"type": "string"}},
+        "browsers": {"type": "array", "items": {"enum": ["chromium", "firefox", "webkit"]}}
+      },
+      "additionalProperties": false
+    }
+  }
+}

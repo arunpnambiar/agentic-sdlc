@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "summary",
+    "acceptance_mapping",
+    "api_spec",
+    "component_design",
+    "sequence_diagrams_mermaid",
+    "open_questions"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "acceptance_mapping": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "criterion",
+          "design_elements"
+        ],
+        "properties": {
+          "criterion": {
+            "type": "string"
+          },
+          "design_elements": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "api_spec": {
+      "type": "object",
+      "required": [
+        "format",
+        "content"
+      ],
+      "properties": {
+        "format": {
+          "enum": [
+            "openapi",
+            "graphql",
+            "grpc",
+            "asyncapi",
+            "none"
+          ]
+        },
+        "path": {
+          "type": "string"
+        },
+        "content": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "data_schema_changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "entity",
+          "change",
+          "migration",
+          "backward_compatible"
+        ],
+        "properties": {
+          "entity": {
+            "type": "string"
+          },
+          "change": {
+            "type": "string"
+          },
+          "migration": {
+            "type": "string"
+          },
+          "backward_compatible": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "caching": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "ttl",
+          "invalidation"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "ttl": {
+            "type": "string"
+          },
+          "invalidation": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "component_design": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "responsibility"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "responsibility": {
+            "type": "string"
+          },
+          "interfaces": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "concurrency": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "sequence_diagrams_mermaid": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^sequenceDiagram"
+      }
+    },
+    "doc_citations": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.sdlc-factory.dev/citation.json"
+      }
+    },
+    "open_questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "handoffs": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.sdlc-factory.dev/handoff.json"
+      }
+    }
+  },
+  "additionalProperties": false
+}

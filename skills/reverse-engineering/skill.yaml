@@ -1,0 +1,25 @@
+id: reverse-engineering
+name: Reverse Engineering & Codebase Discovery
+version: 1.0.0
+description: Map an existing codebase - components, dependency graph, data model (live schema via read-only DB MCP), API/event contracts, business rules with file:line evidence, risks and an optional legacy-to-modern migration plan.
+tier: worker
+writes_code: false
+allowed_tools:
+  - "workspace:list_files"
+  - "workspace:read_file"
+  - "workspace:search_text"
+  - "github-read:*"
+  - "postgres:*"
+  - "supabase:list_*"
+  - "supabase:execute_sql"
+  - "mongodb:*"
+  - "atlassian:get*"
+  - "atlassian:search*"
+  - "context7:*"
+required_servers: []
+handoffs:
+  - { to: system-architecture, when: "a target architecture or ADR is needed" }
+  - { to: system-design, when: "a low-level design is needed for the identified change area" }
+  - { to: docs-research, when: "detected library versions are outdated/EOL and upgrade guidance is needed" }
+verification: [schema, evidence_exists]
+budget: { max_turns: 40, max_tool_calls: 120, max_refinements: 0, max_output_repairs: 2 }
