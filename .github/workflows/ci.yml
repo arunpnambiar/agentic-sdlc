@@ -5,6 +5,18 @@ on:
 permissions:
   contents: read
 jobs:
+  installer:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: "22" }
+      - run: npm ci
+      - run: npm run plugin:check
+      - run: npm test
   test:
     runs-on: ubuntu-latest
     steps:

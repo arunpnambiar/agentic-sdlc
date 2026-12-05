@@ -7,8 +7,11 @@ Contributions are welcome, especially: new convention packs (`conventions/*.yaml
 uv pip install -e ".[anthropic,dev]"
 pytest && ruff format --check . && ruff check src tests && mypy
 sdlc-factory validate
+npm ci && npm test        # installer tests
+npm run plugin            # after changing skills/ or TEMPLATES; commit the result
 ```
 
+- `plugins/` and `.claude-plugin/` are generated. Change `skills/`, not those files.
 - Keep changes small and tested. Policy changes must fail safe (deny or approve, never silently allow).
 - Never commit secrets or real tokens. Config uses `${VAR}` interpolation only.
 - Skills are data: prefer editing `skill.yaml`/`SKILL.md`/schemas over adding code.

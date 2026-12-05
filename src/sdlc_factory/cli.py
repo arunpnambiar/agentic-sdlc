@@ -1,7 +1,6 @@
 """Command-line entry point.
 
 sdlc-factory start  <repo> [--kind discovery]   # one command: needs only a model API key
-sdlc-factory export <repo> [--for codex,...]    # use the skills inside Codex, Copilot, Antigravity, Claude Code
 sdlc-factory prove  <skill> --result out.json   # run a skill's proof on work done by any agent
 sdlc-factory correct <skill> --layer ... --wrong ... --change ...   # fix the playbook, not the chat
 sdlc-factory approve --run ID --step ID         # keep good work as the skill's dated example
@@ -29,7 +28,6 @@ import yaml
 
 from sdlc_factory.core.planner import TEMPLATES, Planner, TemplatePlanner, ensure_valid
 from sdlc_factory.core.state import RunState, StepStatus, WorkRequest
-from sdlc_factory.integrations.export import TOOL_DIRS, export_skills
 from sdlc_factory.integrations.prove import prove
 from sdlc_factory.llm.http_providers import create_provider, provider_problem
 from sdlc_factory.mcp.approvals import ApprovalBroker, AutoDenyBroker, ConsoleBroker
@@ -262,23 +260,6 @@ async def _compare(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_export(args: argparse.Namespace) -> int:
-    repo = Path(args.repo).resolve()
-    tools = [t.strip() for t in args.tools.split(",") if t.strip()]
-    if unknown := sorted(set(tools) - set(TOOL_DIRS)):
-        return _fail(f"unknown tool(s) {', '.join(unknown)}; choose from {', '.join(sorted(TOOL_DIRS))}")
-    if not repo.is_dir():
-        return _fail(f"{repo} is not a directory")
-    try:
-        written = export_skills(SkillRegistry(_paths(args)["skills"]), repo, tools)
-    except ValueError as exc:
-        return _fail(str(exc))
-    for path in written:
-        print(f"wrote {path.relative_to(repo)}")
-    print("Commit these files, then ask your coding agent for the job (for example: reverse engineer this repo).")
-    return 0
-
-
 async def _prove(args: argparse.Namespace) -> int:
     registry = SkillRegistry(_paths(args)["skills"])
     params = dict(item.split("=", 1) for item in args.param if "=" in item)
@@ -321,9 +302,6 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--description", default="")
     s.add_argument("--interactive", action="store_true")
     s.add_argument("--state-dir", default=".factory")
-    e = sub.add_parser("export")
-    e.add_argument("repo", help="your application repository")
-    e.add_argument("--for", dest="tools", default=",".join(sorted(TOOL_DIRS)), help="comma-separated tool names")
     v = sub.add_parser("prove")
     v.add_argument("skill")
     v.add_argument("--result", required=True, help="JSON result written by the agent")
@@ -348,7 +326,7 @@ def main(argv: list[str] | None = None) -> int:
 
     configure_logging(args.log_level)
     configure_tracing()
-    handlers = {"detect": cmd_detect, "validate": cmd_validate, "correct": cmd_correct, "export": cmd_export}
+    handlers = {"detect": cmd_detect, "validate": cmd_validate, "correct": cmd_correct}
     if args.cmd in handlers:
         return handlers[args.cmd](args)
     commands = {

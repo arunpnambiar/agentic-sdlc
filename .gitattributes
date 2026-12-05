@@ -1,0 +1,4 @@
+# Generated and installed files keep LF endings on every platform.
+plugins/** text eol=lf
+.claude-plugin/** text eol=lf
+*.mjs text eol=lf

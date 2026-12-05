@@ -1,1 +1,1 @@
-"""Bridges to other coding agents: export skills to them and prove their work."""
+"""Bridge to other coding agents: prove the work they did with the installed skills."""

@@ -1,0 +1,138 @@
+{
+  "type": "object",
+  "required": [
+    "summary",
+    "scenarios",
+    "coverage_gaps",
+    "open_questions"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string"
+    },
+    "scenarios": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "ac_ids",
+          "level",
+          "title",
+          "priority"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "ac_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "level": {
+            "enum": [
+              "unit",
+              "integration",
+              "contract",
+              "e2e",
+              "api",
+              "performance",
+              "security"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "priority": {
+            "enum": [
+              "P0",
+              "P1",
+              "P2",
+              "P3"
+            ]
+          },
+          "data": {
+            "type": "string"
+          },
+          "edge_cases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "coverage_gaps": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "performance_plan": {
+      "type": "object"
+    },
+    "doc_citations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "library_id",
+          "topic"
+        ],
+        "properties": {
+          "library_id": {
+            "type": "string",
+            "description": "Context7 library id fetched in this run, e.g. /vercel/next.js/v15.5.0"
+          },
+          "version": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "used_for": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "open_questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "handoffs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "to",
+          "reason"
+        ],
+        "properties": {
+          "to": {
+            "type": "string",
+            "description": "skill id; must be allow-listed in this skill's manifest"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "params": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
