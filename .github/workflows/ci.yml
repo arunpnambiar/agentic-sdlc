@@ -21,11 +21,18 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+      # A virtual environment, not --system: setup-uv may provide a Python the runner does not have installed.
       - uses: astral-sh/setup-uv@v7
-        with: { python-version: "3.13" }
-      - run: uv pip install --system -e ".[dev]"
+        with: { python-version: "3.13", activate-environment: true }
+      - id: install
+        run: uv pip install -e ".[dev]"
+      # Every check runs even when an earlier one fails, so one run shows all problems.
       - run: ruff format --check src tests
-      - run: ruff check src tests
+      - run: ruff check --output-format=github src tests
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
       - run: mypy
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
       - run: pytest
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
       - run: sdlc-factory validate
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
