@@ -19,8 +19,10 @@
 One command in your application's folder (Node.js 18.3+ and git):
 
 ```bash
-npx -y github:arunpnambiar/agentic-sdlc [copilot] [claude] [codex] [antigravity] [--global] [--dry-run]
+npx -y --allow-git=root github:arunpnambiar/agentic-sdlc [copilot] [claude] [codex] [antigravity] [--global] [--dry-run]
 ```
+
+Keep `--allow-git=root`: npm 12 refuses to fetch packages from git without it (error `EALLOWGIT`).
 
 With no tool named it installs for all four. The [README](../README.md#use-it-in-your-application) shows how
 to select workflows and agents in each tool, and the plugin route for tools that have one. Commit the new
@@ -163,7 +165,8 @@ approval, which a non-interactive run denies. Review [`config/policy.yaml`](../c
   `TEMPLATES` needs an entry there.
 - **Your installer:** set `repository.url` in `package.json` to your fork, run `npm install` once, then
   `npm run plugin` after any change above and commit the result. Your team runs
-  `npx -y github:<you>/<repo>` (add `#<branch>` to try a branch). A private fork needs their git access.
+  `npx -y --allow-git=root github:<you>/<repo>` (add `#<branch>` to try a branch). A private fork needs
+  their git access.
 - Point the workflow's `uses:` line at your fork. A private fork must allow access from other
   repositories in its Actions settings.
 

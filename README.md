@@ -21,9 +21,14 @@ One command, run in your application's folder (needs Node.js 18.3+ and git). No 
 MCP server to configure first: your coding tool supplies the model.
 
 ```bash
-npx -y github:arunpnambiar/agentic-sdlc            # Copilot, Claude Code, Codex and Antigravity
-npx -y github:arunpnambiar/agentic-sdlc copilot    # or only the tools you use: copilot claude codex antigravity
+# Copilot, Claude Code, Codex and Antigravity
+npx -y --allow-git=root github:arunpnambiar/agentic-sdlc
+# or only the tools you use: copilot claude codex antigravity
+npx -y --allow-git=root github:arunpnambiar/agentic-sdlc copilot
 ```
+
+`--allow-git=root` is needed because npm 12 blocks packages fetched from git unless you allow them; this
+allows only the one named on the command line.
 
 It adds **15 skills, 10 workflows and 10 agents**. Add `--global` to install them for your user account
 instead of one project, or `--dry-run` to see the files first. Then select what you want:
