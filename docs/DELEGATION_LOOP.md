@@ -41,6 +41,9 @@ sdlc-factory compare <run-before> <run-after>      # first-pass proof results, b
 - Keep good work: `sdlc-factory approve --run <id> --step <id>` saves it under `examples/`.
 - Monthly: read each `notes.md` and delete toolbox files nobody uses.
 
+After changing a skill folder, run `npm run plugin` and commit the result, so people who install the skills
+get the change (CI fails if you forget).
+
 Runs never write to a skill folder by themselves. Its content goes into system prompts, so automatic
 writes would let untrusted tool output persist as instructions.
 

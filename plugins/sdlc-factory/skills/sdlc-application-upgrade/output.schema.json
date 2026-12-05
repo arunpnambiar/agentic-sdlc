@@ -1,0 +1,159 @@
+{
+  "type": "object",
+  "required": [
+    "summary",
+    "applied",
+    "deferred",
+    "files_changed",
+    "doc_citations",
+    "open_questions"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string",
+      "maxLength": 3000
+    },
+    "applied": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "from_version",
+          "to_version",
+          "manifest"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "from_version": {
+            "type": "string"
+          },
+          "to_version": {
+            "type": "string",
+            "description": "exactly as written into the manifest, without range operators"
+          },
+          "manifest": {
+            "type": "string",
+            "description": "workspace path of the manifest changed"
+          },
+          "breaking_changes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "deferred": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "reason"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "files_changed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "path",
+          "change",
+          "purpose"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^[^/].*"
+          },
+          "change": {
+            "enum": [
+              "added",
+              "modified",
+              "deleted"
+            ]
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 400
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "doc_citations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "library_id",
+          "topic"
+        ],
+        "properties": {
+          "library_id": {
+            "type": "string",
+            "description": "Context7 library id fetched in this run, e.g. /vercel/next.js/v15.5.0"
+          },
+          "version": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "used_for": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "open_questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "handoffs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "to",
+          "reason"
+        ],
+        "properties": {
+          "to": {
+            "type": "string",
+            "description": "skill id; must be allow-listed in this skill's manifest"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "params": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,83 @@
+# What the installable plugin adds around the skills. Rebuild after editing: npm run plugin
+#
+# workflows: one per kind in TEMPLATES (src/sdlc_factory/core/planner.py), which supplies the steps.
+# agents:    roles a user can select in their coding tool. `skills` lists folder names in skills/.
+
+workflows:
+  discovery:
+    title: Discovery
+    when: The user wants to understand or reverse engineer an existing repository.
+  feature:
+    title: Feature
+    when: The user wants a new feature built from a description or a ticket.
+  bugfix:
+    title: Bug fix
+    when: The user reports a defect to fix.
+  incident:
+    title: Incident
+    when: The user has a production error, stack trace or alert to investigate and fix.
+  tests:
+    title: Tests
+    when: The user wants a test plan and automated tests for existing behaviour.
+  review:
+    title: Review
+    when: The user wants a design and code quality review of a change.
+  upgrade:
+    title: Upgrade
+    when: The user wants to upgrade a language version, framework or dependencies.
+  document:
+    title: Documentation
+    when: The user wants onboarding or architecture documents for a repository.
+  performance:
+    title: Performance
+    when: The user wants to find why an application is or could be slow.
+  refactor:
+    title: Refactor
+    when: The user wants to restructure or migrate code without changing behaviour.
+
+agents:
+  sdlc-lead:
+    description: Runs a whole delivery job end to end by choosing and following the matching SDLC workflow.
+    instructions: >-
+      Work out which kind of job the user is asking for, follow the matching workflow skill, and report
+      after each step. If the job fits no workflow, say so and propose the skills you would use.
+    workflows: all
+  sdlc-reverse-engineer:
+    description: Maps an existing codebase with file and line evidence. Does not change code.
+    instructions: Explain how the system works from what you read. Do not change code.
+    skills: [reverse-engineering, docs-research]
+  sdlc-architect:
+    description: Designs target architecture and low-level design, with decisions recorded. Does not change code.
+    instructions: Produce designs and decision records grounded in the existing code. Do not change code.
+    skills: [system-architecture, system-design, docs-research]
+  sdlc-developer:
+    description: Implements an approved design or a located bug fix with tests, logging and failure handling.
+    instructions: Implement only what was agreed, following the repository's existing patterns, with tests.
+    skills: [code-generation, observability, resilience]
+  sdlc-reviewer:
+    description: Reviews changes for design quality and performance problems.
+    instructions: Report what you can point to in the code, most serious first.
+    skills: [clean-design-review, performance-analysis]
+  sdlc-tester:
+    description: Writes a risk-based test plan and Playwright UI or API automation.
+    instructions: Test the acceptance criteria and the risky paths. Report failures as they are.
+    skills: [test-strategy, playwright-automation]
+  sdlc-devops:
+    description: Handles security scanning, CI pipelines and pull request preparation.
+    instructions: Never push, open a pull request or change shared infrastructure without the user's approval.
+    skills: [devsecops, observability]
+  sdlc-upgrader:
+    description: Upgrades language versions, frameworks and dependencies in small verified increments.
+    instructions: Upgrade one step at a time and run the build and tests after each.
+    skills: [application-upgrade, docs-research]
+    workflows: [upgrade]
+  sdlc-documenter:
+    description: Writes onboarding and architecture documents backed by code evidence.
+    instructions: State only what the code supports. List what you could not confirm.
+    skills: [reverse-engineering, documentation]
+    workflows: [document]
+  sdlc-incident-responder:
+    description: Triages errors and alerts, finds the likely cause and specifies a regression test.
+    instructions: Separate what the evidence shows from what you suspect. Rank hypotheses.
+    skills: [incident-triage, reverse-engineering, code-generation]
+    workflows: [incident]

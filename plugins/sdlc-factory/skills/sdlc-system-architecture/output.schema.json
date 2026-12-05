@@ -1,0 +1,175 @@
+{
+  "type": "object",
+  "required": [
+    "summary",
+    "style",
+    "c4_context_mermaid",
+    "c4_container_mermaid",
+    "adrs",
+    "scaling_strategy",
+    "nfrs",
+    "open_questions"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "style": {
+      "enum": [
+        "modular-monolith",
+        "microservices",
+        "event-driven",
+        "serverless",
+        "hybrid"
+      ]
+    },
+    "c4_context_mermaid": {
+      "type": "string"
+    },
+    "c4_container_mermaid": {
+      "type": "string"
+    },
+    "adrs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "status",
+          "context",
+          "decision",
+          "consequences"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "proposed",
+              "accepted",
+              "superseded"
+            ]
+          },
+          "context": {
+            "type": "string"
+          },
+          "decision": {
+            "type": "string"
+          },
+          "consequences": {
+            "type": "string"
+          },
+          "alternatives": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "confluence_page_id": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "scaling_strategy": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "concern",
+          "approach"
+        ],
+        "properties": {
+          "concern": {
+            "type": "string"
+          },
+          "approach": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "nfrs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "target"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "doc_citations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "library_id",
+          "topic"
+        ],
+        "properties": {
+          "library_id": {
+            "type": "string",
+            "description": "Context7 library id fetched in this run, e.g. /vercel/next.js/v15.5.0"
+          },
+          "version": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "used_for": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "open_questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "handoffs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "to",
+          "reason"
+        ],
+        "properties": {
+          "to": {
+            "type": "string",
+            "description": "skill id; must be allow-listed in this skill's manifest"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "params": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

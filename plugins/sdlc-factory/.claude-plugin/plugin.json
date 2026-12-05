@@ -1,0 +1,6 @@
+{
+  "name": "sdlc-factory",
+  "description": "SDLC skills, workflows and agents for discovery, design, delivery, testing, upgrades and operations.",
+  "repository": "https://github.com/arunpnambiar/agentic-sdlc",
+  "license": "Apache-2.0"
+}

@@ -15,21 +15,67 @@ Every code change passes a **verify → refine → rollback** loop.
 * **MCP-native.** Built on the official Python SDK v2 (`mcp>=2.3`), which speaks the stateless 2026-07-28 spec and still serves 2025-era servers. It supports Streamable HTTP and stdio.
 * **Durable and scalable.** Run state is persisted with CAS after every transition, so any replica can resume a run.
 
-## Use it on your application
+## Use it in your application
+
+One command, run in your application's folder (needs Node.js 18.3+ and git). No API key, no Python, and no
+MCP server to configure first: your coding tool supplies the model.
+
+```bash
+# Copilot, Claude Code, Codex and Antigravity
+npx -y --allow-git=root github:arunpnambiar/agentic-sdlc
+# or only the tools you use: copilot claude codex antigravity
+npx -y --allow-git=root github:arunpnambiar/agentic-sdlc copilot
+```
+
+`--allow-git=root` is needed because npm 12 blocks packages fetched from git unless you allow them; this
+allows only the one named on the command line.
+
+It adds **15 skills, 10 workflows and 10 agents**. Add `--global` to install them for your user account
+instead of one project, or `--dry-run` to see the files first. Then select what you want:
+
+| Where | A workflow or skill | An agent |
+| --- | --- | --- |
+| GitHub Copilot in VS Code | type `/sdlc-` in Chat | agent list in the Chat view |
+| GitHub Copilot CLI | `/sdlc-...` in your prompt | `/agent` |
+| Claude Code, Claude Desktop **Code** tab | type `/sdlc-` | "use the sdlc-architect agent" |
+| OpenAI Codex | `/skills` | "use the sdlc-architect agent" |
+| Google Antigravity | type `/sdlc-` | "use the sdlc-architect agent" |
+
+Start with `/sdlc-discovery-workflow` (reads your code, changes nothing), or `sdlc-lead` and say what you
+need. Workflows: `discovery`, `feature`, `bugfix`, `incident`, `tests`, `review`, `upgrade`, `document`,
+`performance`, `refactor`.
+
+### Or install it as a plugin
+
+```bash
+# GitHub Copilot CLI (for Claude Code, use `claude` in place of `copilot`)
+copilot plugin marketplace add arunpnambiar/agentic-sdlc
+copilot plugin install sdlc-factory@agentic-sdlc
+```
+
+* **Claude Desktop:** Customize → Plugins → Add marketplace → `arunpnambiar/agentic-sdlc`, then install
+  `sdlc-factory`. Chat loads the skills and workflows but not the agents. To work on a repository's files,
+  use the Code tab.
+* **Codex:** `codex plugin marketplace add arunpnambiar/agentic-sdlc`, then pick it under `/plugins`.
+
+Plugin items carry the plugin's name, for example `/sdlc-factory:sdlc-feature-workflow` in Claude.
+
+Checked so far: both the `npx` package and the plugin route load in GitHub Copilot CLI 1.0.77 (installed
+from a local copy, against a stand-in model). VS Code, Claude, Codex and Antigravity are set up from their
+documentation and **have not been tried**.
+
+### Or let the factory drive the agents
+
+With an Anthropic, OpenAI, Gemini or compatible API key, the Python engine adds orchestration, approval
+gates and verify-and-rollback:
+
+```bash
+sdlc-factory start /path/to/your/app --kind discovery
+```
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/arunpnambiar/agentic-sdlc)
 
-It is not tied to one model vendor, and no MCP server needs configuring to start.
-
-```bash
-# inside Codex, GitHub Copilot, Antigravity or Claude Code, using that tool's model (no API key)
-sdlc-factory export /path/to/your/app
-
-# or let the factory drive the agents: Anthropic, OpenAI, Gemini or a compatible endpoint
-sdlc-factory start /path/to/your/app --kind discovery   # reverse engineer a repository
-```
-
-Setup for both routes, the Actions workflow and forking: **[docs/FORKING.md](docs/FORKING.md)**.
+Details, the Actions workflow and forking: **[docs/FORKING.md](docs/FORKING.md)**.
 
 ## Quick start (development)
 
@@ -57,6 +103,8 @@ skills/_shared/            shared JSON Schemas ($ref'd by skills)
 skills/<id>/               skill.yaml + schemas/ (contract) and the playbook: SKILL.md (process),
                            files/ + examples/ (toolbox), proof.yaml (checks), notes.md (corrections)
 action.yml                 run the factory from another repository's GitHub Actions
+install/                   the one-command installer (`npx github:...`)
+plugins/sdlc-factory/      generated from skills/ by `npm run plugin`; do not edit by hand
 src/sdlc_factory/
   core/        orchestrator (DAG engine), planner (LLM + template fallback), state, typed errors
   mcp/         gateway (pool, policy, HITL, breaker, retry, audit), policy, approvals, workspace server

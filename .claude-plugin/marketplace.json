@@ -1,0 +1,13 @@
+{
+  "name": "agentic-sdlc",
+  "owner": {
+    "name": "arunpnambiar"
+  },
+  "plugins": [
+    {
+      "name": "sdlc-factory",
+      "source": "./plugins/sdlc-factory",
+      "description": "SDLC skills, workflows and agents for discovery, design, delivery, testing, upgrades and operations."
+    }
+  ]
+}

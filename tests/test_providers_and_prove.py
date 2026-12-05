@@ -1,4 +1,4 @@
-"""Vendor neutrality: provider selection and wire formats, skill export, and proof outside the runtime."""
+"""Vendor neutrality: provider selection and wire formats, and proof outside the runtime."""
 
 from __future__ import annotations
 
@@ -7,10 +7,8 @@ from pathlib import Path
 
 import httpx2
 import pytest
-import yaml
 
 from conftest import git_init, write
-from sdlc_factory.integrations.export import TOOL_DIRS, export_skills
 from sdlc_factory.integrations.prove import prove
 from sdlc_factory.llm.http_providers import (
     ChatCompletionsProvider,
@@ -89,25 +87,6 @@ async def test_openai_responses_replays_every_output_item() -> None:
     await llm.complete(system="s", messages=history, tools=[TOOL], tier="worker", tag="t")
     assert seen[1]["input"][1:3] == output
     assert seen[1]["input"][3] == {"type": "function_call_output", "call_id": "c1", "output": "ok"}
-
-
-def test_export_writes_valid_skills_and_keeps_agents_md(tmp_path: Path, registry) -> None:
-    write(tmp_path, {"AGENTS.md": "# Mine\n\nKeep this.\n"})
-    export_skills(registry, tmp_path, sorted(TOOL_DIRS))
-    export_skills(registry, tmp_path, sorted(TOOL_DIRS))  # idempotent
-    for folder in set(TOOL_DIRS.values()):
-        text = (tmp_path / folder / "sdlc-code-generation" / "SKILL.md").read_text(encoding="utf-8")
-        front = yaml.safe_load(text.split("---")[1])
-        assert front["name"] == "sdlc-code-generation" and 0 < len(front["description"]) <= 1024
-    agents = (tmp_path / "AGENTS.md").read_text(encoding="utf-8")
-    assert "Keep this." in agents and agents.count("sdlc-factory:start") == 1
-
-
-def test_export_never_overwrites_a_handwritten_skill(tmp_path: Path, registry) -> None:
-    write(tmp_path, {".agents/skills/sdlc-code-generation/SKILL.md": "mine"})
-    with pytest.raises(ValueError, match="not generated"):
-        export_skills(registry, tmp_path, ["codex"])
-    assert not (tmp_path / "AGENTS.md").exists()
 
 
 async def test_prove_never_passes_what_it_cannot_see(tmp_path: Path, registry) -> None:
