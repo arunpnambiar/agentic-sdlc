@@ -84,6 +84,10 @@ def write_call(path: str, content: str, i: str) -> LLMResponse:
     return call("workspace__write_file", {"path": path, "content": content}, i)
 
 
+def read_call(i: str) -> LLMResponse:
+    return call("workspace__read_file", {"path": "src/demo/pricing.py"}, i)
+
+
 def reverse_engineering_script() -> list:
     return [
         call("workspace__list_files", {}, "re1"),
@@ -133,6 +137,7 @@ async def test_verify_refine_loop_catches_invented_package(tmp_path: Path, repo:
         {
             "reverse-engineering": reverse_engineering_script(),
             "code-generation": [
+                read_call("c0"),
                 write_call("src/demo/discount.py", BAD_IMPORT, "c1"),  # attempt 1: hallucinated dependency
                 call("submit_result", {**CG_OUT, "files_changed": CG_OUT["files_changed"][:1]}, "c2"),
                 refine,  # attempt 2: fixed using feedback
@@ -148,6 +153,7 @@ async def test_verify_refine_loop_catches_invented_package(tmp_path: Path, repo:
     impl = state.step("implement")
     assert [a.outcome for a in impl.attempts] == ["verification_failed", "succeeded"]
     assert impl.attempts[0].verification["gates"][0]["name"] == "grounding"
+    assert impl.attempts[1].verification["proof"]["passed"]
     gates = {g["name"]: g["passed"] for g in impl.attempts[1].verification["gates"]}
     assert gates["grounding"] and gates["lint"] and gates["test"]
     wt = Path(state.workspace)
@@ -159,7 +165,7 @@ async def test_verify_refine_loop_catches_invented_package(tmp_path: Path, repo:
 
 
 async def test_exhausted_refinements_roll_back(tmp_path: Path, repo: Path, registry, conventions) -> None:
-    broken = []
+    broken = [read_call("r0")]
     for n in range(4):  # max_refinements=3 -> 4 attempts
         broken += [
             write_call("src/demo/discount.py", "def broken(:\n", f"b{n}"),
@@ -191,6 +197,18 @@ async def test_fabricated_evidence_is_rejected(tmp_path: Path, repo: Path, regis
     d = state.step("discover")
     assert d.status is StepStatus.FAILED and "does not exist" in str(d.attempts[0].verification)
     assert state.step("implement").status is StepStatus.SKIPPED
+
+
+async def test_many_first_pass_proof_failures_stop_as_process_fault(
+    tmp_path: Path, repo: Path, registry, conventions
+) -> None:
+    unread = {**RE_OUT, "business_rules": [{"rule": "r", "evidence": ["src/demo/pricing.py:1"]}]}
+    llm = ScriptedProvider({"reverse-engineering": [call("submit_result", unread, "u1")]})
+    orch, _ = build(tmp_path, registry, conventions, llm)
+    state = await orch.start(WorkRequest(kind="bugfix", title="x", repo_path=str(repo)))
+    step = state.step("discover")
+    assert step.status is StepStatus.FAILED and [a.outcome for a in step.attempts] == ["process_fault"]
+    assert step.attempts[0].error["code"] == "PROCESS_FAULT"
 
 
 async def test_low_confidence_stack_pauses_for_human(tmp_path: Path, registry, conventions) -> None:

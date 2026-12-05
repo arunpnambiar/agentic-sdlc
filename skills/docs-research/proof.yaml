@@ -1,0 +1,32 @@
+checks:
+  - id: docs-fetched
+    check: A documentation tool was called successfully.
+    type: tool_called
+    tool: "context7__*"
+    cause: "Steps 2: fetch version-matched docs"
+  - id: citations
+    check: Every cited library id was fetched in this step.
+    type: citations_fetched
+    cause: "Steps 5: cite the exact library id"
+  - id: latest-sourced
+    check: Every latest_stable value appears in a tool result.
+    type: values_in_tool_results
+    field: "libraries[].latest_stable"
+    ignore: [unknown]
+    cause: "Decisions: never infer versions from memory"
+  - id: deprecations-located
+    check: Every deprecated API location points at an existing file.
+    type: evidence_resolves
+    field: "libraries[].deprecated_apis_in_use[].location"
+    cause: "Steps 4: locate deprecated APIs"
+  - id: repo-searched
+    check: The repository was searched or read.
+    type: tool_called
+    tool: "workspace__search_text|workspace__read_file"
+    cause: "Steps 4: search the repository"
+  - id: no-secrets
+    check: The output contains no secret-shaped strings.
+    type: no_secrets
+    cause: "Edge cases: official sources only"
+unverifiable:
+  - Whether a recommended API behaves as described for this project.

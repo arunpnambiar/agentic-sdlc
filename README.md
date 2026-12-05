@@ -4,7 +4,9 @@
 
 An agentic SDLC orchestrator. A central **Orchestrator** plans a DAG of **skills** (reverse engineering,
 architecture, LLD, docs research, code generation incl. Figma-to-code, clean-design review, test strategy,
-Playwright automation, observability, resilience, DevSecOps, incident triage). The skills work through
+Playwright automation, observability, resilience, DevSecOps, incident triage, application upgrade,
+documentation, performance analysis). Each skill is a playbook in an
+[AI Delegation Loop](docs/DELEGATION_LOOP.md). The skills work through
 the official **MCP** servers for GitHub, Figma, Atlassian Rovo, Context7, Playwright, Chrome DevTools,
 Sentry, Grafana and databases. Every tool call passes a least-privilege **policy + human-in-the-loop** gate.
 Every code change passes a **verify → refine → rollback** loop.
@@ -13,7 +15,23 @@ Every code change passes a **verify → refine → rollback** loop.
 * **MCP-native.** Built on the official Python SDK v2 (`mcp>=2.3`), which speaks the stateless 2026-07-28 spec and still serves 2025-era servers. It supports Streamable HTTP and stdio.
 * **Durable and scalable.** Run state is persisted with CAS after every transition, so any replica can resume a run.
 
-## Quick start
+## Use it on your application
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/arunpnambiar/agentic-sdlc)
+
+It is not tied to one model vendor, and no MCP server needs configuring to start.
+
+```bash
+# inside Codex, GitHub Copilot, Antigravity or Claude Code, using that tool's model (no API key)
+sdlc-factory export /path/to/your/app
+
+# or let the factory drive the agents: Anthropic, OpenAI, Gemini or a compatible endpoint
+sdlc-factory start /path/to/your/app --kind discovery   # reverse engineer a repository
+```
+
+Setup for both routes, the Actions workflow and forking: **[docs/FORKING.md](docs/FORKING.md)**.
+
+## Quick start (development)
 
 ```bash
 uv pip install -e ".[anthropic,dev]"
@@ -21,8 +39,8 @@ sdlc-factory validate                                         # config, policy, 
 sdlc-factory detect /path/to/repo                             # offline stack detection
 sdlc-factory plan --request examples/requests/feature-checkout.yaml   # dry-run plan (no LLM / MCP)
 sdlc-factory tools --server github-read                       # live tool list + policy decision per tool
-ANTHROPIC_API_KEY=... GITHUB_READ_TOKEN=... sdlc-factory run --request req.yaml --interactive
-pytest && ruff check src tests && mypy                        # 36 tests, strict typing
+ANTHROPIC_API_KEY=... GITHUB_READ_TOKEN=... sdlc-factory run --request req.yaml --interactive  # or OpenAI/Gemini
+pytest && ruff check src tests && mypy                        # strict typing
 ```
 
 Secrets come from environment variables (`${VAR}` in `config/mcp.json`). A server with a missing secret
@@ -36,7 +54,9 @@ config/policy.yaml         permission & HITL matrix (read / write / destructive 
 conventions/*.yaml         per-stack idioms + ordered verification gates (add a stack = add a file)
 skills/_orchestrator/      orchestrator system prompt + plan schema
 skills/_shared/            shared JSON Schemas ($ref'd by skills)
-skills/<id>/               skill.yaml (contract, tools, handoffs, budget) + SKILL.md + schemas/
+skills/<id>/               skill.yaml + schemas/ (contract) and the playbook: SKILL.md (process),
+                           files/ + examples/ (toolbox), proof.yaml (checks), notes.md (corrections)
+action.yml                 run the factory from another repository's GitHub Actions
 src/sdlc_factory/
   core/        orchestrator (DAG engine), planner (LLM + template fallback), state, typed errors
   mcp/         gateway (pool, policy, HITL, breaker, retry, audit), policy, approvals, workspace server

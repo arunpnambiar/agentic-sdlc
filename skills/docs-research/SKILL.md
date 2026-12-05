@@ -1,11 +1,27 @@
-# Mission
-Be the factory's source of truth for "what is current and correct" - so no other skill guesses.
+## Purpose
+Be the factory's source of truth for what is current and correct, so no other skill guesses.
 
-# Method
-1. From the detected stack and upstream outputs, list libraries/frameworks in scope (max ~10).
-2. For each: `resolve-library-id` -> pick the official source matching the *detected major version*;
-   `query-docs` for the specific topics the task needs (APIs, config keys, migration guides).
-3. Determine latest stable only from fetched docs/changelogs; if the source does not state it, say
-   "unknown" - never infer from memory.
-4. Flag deprecated APIs found in the repo (search for them) with the documented replacement.
-5. Every library entry and recommendation carries a `doc_citations` entry with the exact library id.
+## When to use this
+A change depends on a third-party library or framework API, adds a dependency, or upgrades one.
+
+## Inputs
+- The detected target stack (languages, versions, frameworks).
+- Upstream outputs naming the libraries in scope.
+
+## Steps
+1. List the libraries and frameworks in scope (at most about 10).
+2. For each: `resolve-library-id`, pick the official source matching the detected major version, then `query-docs` for the topics the task needs (APIs, config keys, migration guides).
+3. Determine the latest stable version only from fetched docs or changelogs.
+4. Search the repository for deprecated APIs and record the documented replacement.
+5. Give every library entry and recommendation a `doc_citations` entry with the exact library id.
+
+## Decisions
+- If the fetched source does not state the latest version, then report `unknown`; never infer it from memory.
+- If the docs tools return nothing for a library, then list it in `open_questions`.
+
+## Definition of done
+Every library has a status, and every version or API claim traces to a document fetched in this step.
+
+## Edge cases
+- Several major versions published: follow the detected major version and mention the newer one separately.
+- Unofficial mirrors: prefer the official source.

@@ -1,0 +1,51 @@
+checks:
+  - id: read-before-write
+    check: Existing code was read before writing.
+    type: tool_called
+    tool: workspace__read_file
+    cause: "Steps 1: read before writing"
+  - id: claims-match-git
+    check: files_changed equals the files actually modified.
+    type: claims_match_writes
+    cause: "Steps 7: list exactly what changed"
+  - id: tests-with-source
+    check: A change to source files includes a change to test files.
+    type: tests_with_source
+    cause: "Steps 6: test every new branch"
+  - id: tests-listed
+    check: Every file in tests_added is in the git diff.
+    type: paths_in_diff
+    field: tests_added
+    cause: "Steps 6: report only tests you wrote"
+  - id: no-suppressions
+    check: No added line skips a test or suppresses a lint or type error.
+    type: added_lines_exclude
+    pattern: '@ts-ignore|@ts-nocheck|eslint-disable|# type:\s*ignore|# noqa|@SuppressWarnings|@pytest\.mark\.skip|@Disabled|\b(it|test|describe)\.skip\('
+    cause: "Decisions: fix the root cause"
+  - id: citations
+    check: Every cited library id was fetched in this step.
+    type: citations_fetched
+    cause: "Steps 2: ground new APIs"
+  - id: versions-sourced
+    check: Every new dependency version appears in a tool result.
+    type: values_in_tool_results
+    field: "new_dependencies[].version"
+    cause: "Decisions: pin a verified version"
+  - id: design-read
+    check: The Figma frame was read when a Figma URL was given.
+    type: tool_called
+    tool: "figma__get_design_context"
+    when: { param: figma_url, present: true }
+    if_available: true
+    cause: "Steps 3: read the design"
+  - id: no-secrets
+    check: Output and added lines contain no secret-shaped strings.
+    type: no_secrets
+    cause: "Guardrails: never write secrets"
+  - id: handoffs
+    check: Every requested handoff is allow-listed in skill.yaml.
+    type: handoffs_allowed
+    cause: "Decisions: hand off wider work"
+unverifiable:
+  - Whether the tests would fail without the change.
+  - Visual fidelity to the Figma frame.

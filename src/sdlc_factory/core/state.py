@@ -39,7 +39,19 @@ TERMINAL_STEP = {StepStatus.SUCCEEDED, StepStatus.FAILED, StepStatus.SKIPPED}
 
 
 class WorkRequest(BaseModel):
-    kind: Literal["feature", "bugfix", "refactor", "migration", "tests", "review", "incident", "discovery"]
+    kind: Literal[
+        "feature",
+        "bugfix",
+        "refactor",
+        "migration",
+        "tests",
+        "review",
+        "incident",
+        "discovery",
+        "upgrade",
+        "document",
+        "performance",
+    ]
     title: str
     description: str = ""
     repo_path: str

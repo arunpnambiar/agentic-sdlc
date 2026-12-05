@@ -37,13 +37,18 @@ class LLMResponse(BaseModel):
     stop_reason: str = "end_turn"
     input_tokens: int = 0
     output_tokens: int = 0
+    # vendor's raw items for this turn, replayed verbatim by that vendor's provider (never set for Anthropic)
+    provider_items: list[dict[str, Any]] = Field(default_factory=list)
 
     def assistant_message(self) -> dict[str, Any]:
         content: list[dict[str, Any]] = []
         if self.text:
             content.append({"type": "text", "text": self.text})
         content += [{"type": "tool_use", "id": c.id, "name": c.name, "input": c.arguments} for c in self.tool_calls]
-        return {"role": "assistant", "content": content}
+        message: dict[str, Any] = {"role": "assistant", "content": content}
+        if self.provider_items:
+            message["provider_items"] = self.provider_items
+        return message
 
 
 class LLMProvider(Protocol):

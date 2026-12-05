@@ -1,0 +1,48 @@
+checks:
+  - id: claims-match-git
+    check: files_changed equals the files actually modified.
+    type: claims_match_writes
+    cause: "Steps 8: list exactly what changed"
+  - id: test-files-exist
+    check: Every listed test file exists.
+    type: paths_exist
+    field: "test_files[].path"
+    cause: "Steps 8: report only real files"
+  - id: ui-explored
+    check: In UI mode a page snapshot was taken before writing locators.
+    type: tool_called
+    tool: "playwright__browser_snapshot"
+    when: { param: mode, equals: [ui] }
+    if_available: true
+    cause: "Steps 2: explore instead of guessing"
+  - id: no-fixed-waits
+    check: No added line uses fixed sleeps, networkidle, XPath or nth-child.
+    type: added_lines_exclude
+    pattern: 'waitForTimeout\(|wait_for_timeout\(|networkidle|Thread\.sleep\(|time\.sleep\(|xpath=|nth-child'
+    cause: "Steps 3 and 4: stable locators and web-first waits"
+  - id: no-skips
+    check: No added line skips or focuses a test.
+    type: added_lines_exclude
+    pattern: '\b(test|it|describe)\.(skip|only|fixme)\(|@pytest\.mark\.skip|@Disabled'
+    cause: "Decisions: never hide a failing product"
+  - id: traceability-in-code
+    check: Every traced acceptance criterion id appears in a changed file.
+    type: values_in_changed_files
+    field: "traceability[].acceptance_criterion"
+    cause: "Steps 7: AC ids in test titles"
+  - id: citations
+    check: Every cited library id was fetched in this step.
+    type: citations_fetched
+    cause: "Steps 1: ground the runner setup"
+  - id: versions-sourced
+    check: Every new dependency version appears in a tool result.
+    type: values_in_tool_results
+    field: "new_dependencies[].version"
+    cause: "Steps 1: pin a verified version"
+  - id: no-secrets
+    check: Output and added lines contain no secret-shaped strings.
+    type: no_secrets
+    cause: "Edge cases: no real credentials"
+unverifiable:
+  - The numbers in run_results are the model's own report; read the CI run.
+  - Whether assertions prove each criterion.

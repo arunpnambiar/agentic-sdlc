@@ -1,0 +1,13 @@
+id: documentation
+name: Repository Documentation & Onboarding
+version: 1.0.0
+description: Write or refresh README, architecture and onboarding documents for a repository, with every statement about the code backed by file and line evidence.
+tier: worker
+writes_code: true
+allowed_tools:
+  - "workspace:*"
+  - "context7:*"
+required_servers: []
+handoffs: []
+verification: [schema, grounding, convention_gates]
+budget: { max_turns: 50, max_tool_calls: 160, max_refinements: 2, max_output_repairs: 2 }

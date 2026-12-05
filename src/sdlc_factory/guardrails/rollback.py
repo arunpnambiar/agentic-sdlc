@@ -29,6 +29,10 @@ async def _git(cwd: Path, *args: str) -> str:
     return out.decode().strip()
 
 
+def _read_text(path: Path) -> str:
+    return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
+
+
 class GitWorkspace:
     def __init__(self, path: Path, branch: str, base_sha: str) -> None:
         self.path, self.branch, self.base_sha = path, branch, base_sha
@@ -60,6 +64,19 @@ class GitWorkspace:
         tracked = await _git(self.path, "diff", "--name-only", since)
         untracked = await _git(self.path, "ls-files", "--others", "--exclude-standard")
         return {p for p in (tracked + "\n" + untracked).splitlines() if p.strip()}
+
+    async def added_text(self, since: str, paths: set[str]) -> dict[str, str]:
+        """Per file, only the text added since ``since`` (the whole file when it is new)."""
+        untracked = set((await _git(self.path, "ls-files", "--others", "--exclude-standard")).splitlines())
+        added: dict[str, str] = {}
+        for rel in sorted(paths):
+            if rel in untracked:
+                added[rel] = await asyncio.to_thread(_read_text, self.path / rel)
+                continue
+            diff = await _git(self.path, "diff", "-U0", "--no-color", "--no-ext-diff", since, "--", rel)
+            lines = [ln[1:] for ln in diff.splitlines() if ln.startswith("+") and not ln.startswith("+++")]
+            added[rel] = "\n".join(lines)
+        return added
 
     async def diff_stat(self) -> str:
         return await _git(self.path, "diff", "--stat", self.base_sha, "HEAD")

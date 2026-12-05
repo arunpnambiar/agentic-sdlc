@@ -12,3 +12,5 @@ sdlc-factory validate
 - Keep changes small and tested. Policy changes must fail safe (deny or approve, never silently allow).
 - Never commit secrets or real tokens. Config uses `${VAR}` interpolation only.
 - Skills are data: prefer editing `skill.yaml`/`SKILL.md`/schemas over adding code.
+- Every skill is a playbook ([docs/DELEGATION_LOOP.md](docs/DELEGATION_LOOP.md)); a skill missing a
+  layer fails to load. Add a proof check for any mistake that slipped through.

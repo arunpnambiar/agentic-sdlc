@@ -1,0 +1,16 @@
+id: application-upgrade
+name: Application, Framework & Dependency Upgrade
+version: 1.0.0
+description: Upgrade an application's language level, framework or dependencies in small verified increments, using fetched migration guides; update manifests, fix breaking changes and defer what cannot be proven.
+tier: worker
+writes_code: true
+allowed_tools:
+  - "workspace:*"
+  - "context7:*"
+  - "github-read:get_file_contents"
+  - "github-read:search_code"
+required_servers: [context7]
+handoffs:
+  - { to: test-strategy, when: "upgraded behaviour is not covered by existing tests" }
+verification: [schema, grounding, convention_gates]
+budget: { max_turns: 60, max_tool_calls: 200, max_refinements: 3, max_output_repairs: 2 }

@@ -1,0 +1,38 @@
+checks:
+  - id: code-read
+    check: Source files were read before writing.
+    type: tool_called
+    tool: workspace__read_file
+    cause: "Steps 1: read first"
+  - id: evidence-resolves
+    check: Every evidence reference points at an existing file and line.
+    type: evidence_resolves
+    cause: "Steps 4: cite path and line"
+  - id: evidence-read
+    check: Every cited file was read or returned by a search.
+    type: evidence_was_read
+    cause: "Decisions: untraced statements are left out"
+  - id: documents-written
+    check: Every listed document is in the git diff.
+    type: paths_in_diff
+    field: "documents[].path"
+    cause: "Steps 5: report what was written"
+  - id: docs-only
+    check: Only documentation files were written.
+    type: diff_only
+    paths: '\.(md|mdx|rst|adoc|txt)$'
+    cause: "Decisions: do not change code"
+  - id: links-resolve
+    check: Relative links in written Markdown point at existing files.
+    type: markdown_links_resolve
+    cause: "Definition of done"
+  - id: claims-match-git
+    check: files_changed equals the files actually modified.
+    type: claims_match_writes
+    cause: "Steps 5: list exactly what changed"
+  - id: no-secrets
+    check: Output and added lines contain no secret-shaped strings.
+    type: no_secrets
+    cause: "Edge cases: names, never values"
+unverifiable:
+  - Whether the setup commands work on a fresh machine.

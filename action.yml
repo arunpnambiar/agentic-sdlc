@@ -1,0 +1,102 @@
+name: SDLC Factory
+description: Run an SDLC Factory job (discovery, documentation, upgrade, bugfix and more) on the checked-out repository.
+inputs:
+  anthropic-api-key:
+    description: Anthropic API key. Give one model key (Anthropic, OpenAI, Gemini) or a base-url.
+    required: false
+    default: ""
+  openai-api-key:
+    description: OpenAI API key.
+    required: false
+    default: ""
+  gemini-api-key:
+    description: Gemini API key.
+    required: false
+    default: ""
+  provider:
+    description: anthropic, openai, gemini or compatible. Inferred from the key when empty.
+    required: false
+    default: ""
+  model:
+    description: Model name. Required for every provider except anthropic.
+    required: false
+    default: ""
+  base-url:
+    description: Chat Completions endpoint for provider "compatible".
+    required: false
+    default: ""
+  api-key:
+    description: Key for the base-url endpoint.
+    required: false
+    default: ""
+  context7-api-key:
+    description: Optional Context7 key. Needed for the feature and upgrade kinds.
+    required: false
+    default: ""
+  kind:
+    description: discovery, document, performance, bugfix, refactor, migration, review, tests, incident, feature or upgrade.
+    required: false
+    default: discovery
+  title:
+    description: One line saying what you want.
+    required: false
+    default: ""
+  description:
+    description: Details, acceptance criteria or the bug report.
+    required: false
+    default: ""
+  setup-command:
+    description: Command that installs your project's dependencies, so build and test gates can run (e.g. "npm ci").
+    required: false
+    default: ""
+  python-version:
+    description: Python used by the factory and by Python test gates (3.12 or newer).
+    required: false
+    default: "3.13"
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Install SDLC Factory
+      shell: bash
+      run: python -m pip install --quiet "$GITHUB_ACTION_PATH[anthropic]" ruff pytest mypy
+    - name: Install project dependencies
+      if: inputs.setup-command != ''
+      shell: bash
+      env:
+        SETUP_COMMAND: ${{ inputs.setup-command }}
+      run: bash -c "$SETUP_COMMAND"
+    - name: Run
+      shell: bash
+      # inputs go through env, never into the script text, so they cannot inject shell commands
+      env:
+        ANTHROPIC_API_KEY: ${{ inputs.anthropic-api-key }}
+        OPENAI_API_KEY: ${{ inputs.openai-api-key }}
+        GEMINI_API_KEY: ${{ inputs.gemini-api-key }}
+        FACTORY_PROVIDER: ${{ inputs.provider }}
+        FACTORY_MODEL: ${{ inputs.model }}
+        FACTORY_BASE_URL: ${{ inputs.base-url }}
+        FACTORY_API_KEY: ${{ inputs.api-key }}
+        CONTEXT7_API_KEY: ${{ inputs.context7-api-key }}
+        FACTORY_KIND: ${{ inputs.kind }}
+        FACTORY_TITLE: ${{ inputs.title }}
+        FACTORY_DESCRIPTION: ${{ inputs.description }}
+      run: |
+        # an empty value would count as "configured", so drop it
+        for var in CONTEXT7_API_KEY ANTHROPIC_API_KEY OPENAI_API_KEY GEMINI_API_KEY \
+                   FACTORY_PROVIDER FACTORY_MODEL FACTORY_BASE_URL FACTORY_API_KEY; do
+          [ -n "${!var}" ] || unset "$var"
+        done
+        args=(--kind "$FACTORY_KIND" --description "$FACTORY_DESCRIPTION" --state-dir "$RUNNER_TEMP/factory")
+        if [ -n "$FACTORY_TITLE" ]; then args+=(--title "$FACTORY_TITLE"); fi
+        sdlc-factory --home "$GITHUB_ACTION_PATH" start "$GITHUB_WORKSPACE" "${args[@]}"
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: sdlc-factory-result
+        path: |
+          ${{ runner.temp }}/factory/*.json
+          ${{ runner.temp }}/factory/*.patch
+        if-no-files-found: warn

@@ -55,12 +55,21 @@ class EvidenceLedger:
     calls: list[dict[str, Any]] = field(default_factory=list)
     library_ids: set[str] = field(default_factory=set)
     files_read: set[str] = field(default_factory=set)
+    texts: list[str] = field(default_factory=list)  # successful result bodies, for tracing values to a source
+
+    def merge(self, other: EvidenceLedger) -> None:
+        """Accumulate evidence across the refinement attempts of one step."""
+        self.calls += other.calls
+        self.library_ids |= other.library_ids
+        self.files_read |= other.files_read
+        self.texts += other.texts
 
     def record(self, qualified: str, args: dict[str, Any], result: ToolCallResult) -> None:
         digest = hashlib.sha256(result.text.encode()).hexdigest()[:16]
         self.calls.append({"tool": qualified, "args": args, "is_error": result.is_error, "digest": digest})
         if result.is_error:
             return
+        self.texts.append(result.text)
         for key in ("libraryId", "context7CompatibleLibraryID", "library_id"):
             if isinstance(args.get(key), str):
                 self.library_ids.add(args[key].rstrip("/"))
@@ -89,6 +98,7 @@ class SkillResult:
     turns: int
     tool_calls: int
     denied_calls: list[str]
+    tools_offered: set[str] = field(default_factory=set)
 
 
 class SkillRunner:
@@ -140,7 +150,7 @@ class SkillRunner:
             ToolSpec(
                 name=SUBMIT,
                 description="Submit the final structured result for this skill.",
-                input_schema=_inline_refs(skill.output_schema, self.registry),
+                input_schema=inline_refs(skill.output_schema, self.registry),
             )
         )
         return specs, name_map, decisions
@@ -150,6 +160,7 @@ class SkillRunner:
             [
                 GUARDRAIL_PREAMBLE,
                 f"# Skill: {inv.skill.name} (v{inv.skill.version})\n{inv.skill.system_prompt}",
+                inv.skill.playbook.prompt_block() if inv.skill.playbook else "",
                 f"# Detected target stack\n{inv.stack_summary}",
                 inv.conventions,
             ]
@@ -207,7 +218,12 @@ class SkillRunner:
                 if not errs and not others:
                     log.info("skill_completed", turns=turn, tool_calls=tool_calls)
                     return SkillResult(
-                        output=call.arguments, ledger=ledger, turns=turn, tool_calls=tool_calls, denied_calls=denied
+                        output=call.arguments,
+                        ledger=ledger,
+                        turns=turn,
+                        tool_calls=tool_calls,
+                        denied_calls=denied,
+                        tools_offered=set(name_map.values()),
                     )
                 repairs += 1
                 if repairs > budget.max_output_repairs:
@@ -277,7 +293,7 @@ def _err(tool_use_id: str, message: str) -> dict[str, Any]:
     return {"type": "tool_result", "tool_use_id": tool_use_id, "is_error": True, "content": message}
 
 
-def _inline_refs(schema: dict[str, Any], registry: SkillRegistry) -> dict[str, Any]:
+def inline_refs(schema: dict[str, Any], registry: SkillRegistry) -> dict[str, Any]:
     """LLM tool schemas must be self-contained: resolve external $refs against the shared registry."""
     resolver = registry.schema_registry.resolver()
 

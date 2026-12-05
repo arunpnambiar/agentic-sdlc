@@ -1,0 +1,39 @@
+# Copy to .github/workflows/sdlc-factory.yml in YOUR application repository, add ONE model key as a
+# repository secret (ANTHROPIC_API_KEY, OPENAI_API_KEY or GEMINI_API_KEY), then press "Run workflow".
+# For OpenAI or Gemini, also add a repository *variable* FACTORY_MODEL with the model name.
+name: SDLC Factory
+on:
+  workflow_dispatch:
+    inputs:
+      kind:
+        description: What to run
+        type: choice
+        default: discovery
+        options: [discovery, document, performance, bugfix, refactor, tests, review, incident, feature, upgrade]
+      title:
+        description: One line saying what you want
+        required: false
+      description:
+        description: Details or bug report
+        required: false
+permissions:
+  contents: read # the factory cannot push; you get a patch to review
+jobs:
+  factory:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: arunpnambiar/agentic-sdlc@main # or your fork; pin a commit SHA once you trust it
+        with:
+          anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+          openai-api-key: ${{ secrets.OPENAI_API_KEY }}
+          gemini-api-key: ${{ secrets.GEMINI_API_KEY }}
+          provider: ${{ vars.FACTORY_PROVIDER }}
+          model: ${{ vars.FACTORY_MODEL }}
+          context7-api-key: ${{ secrets.CONTEXT7_API_KEY }}
+          kind: ${{ inputs.kind }}
+          title: ${{ inputs.title }}
+          description: ${{ inputs.description }}
+          # setup-command: npm ci        # or: pip install -e ".[dev]"

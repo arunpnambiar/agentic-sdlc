@@ -1,0 +1,13 @@
+{
+  "name": "sdlc-factory",
+  "image": "mcr.microsoft.com/devcontainers/python:3.13",
+  "features": { "ghcr.io/devcontainers/features/node:1": {} },
+  "postCreateCommand": "pip install -e '.[anthropic,dev]' && sdlc-factory validate",
+  "secrets": {
+    "ANTHROPIC_API_KEY": { "description": "One model key is enough: this, OpenAI or Gemini." },
+    "OPENAI_API_KEY": { "description": "Also set FACTORY_MODEL." },
+    "GEMINI_API_KEY": { "description": "Also set FACTORY_MODEL." },
+    "FACTORY_MODEL": { "description": "Model name, needed for OpenAI or Gemini." },
+    "CONTEXT7_API_KEY": { "description": "Optional. Needed for the feature and upgrade kinds." }
+  }
+}

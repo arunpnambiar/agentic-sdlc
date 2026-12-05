@@ -1,0 +1,17 @@
+id: performance-analysis
+name: Performance Analysis
+version: 1.0.0
+description: Statically locate likely performance hotspots (N+1 queries, unbounded work, blocking calls, missing indexes or caching) with file and line evidence, and say how to measure each one.
+tier: worker
+writes_code: false
+allowed_tools:
+  - "workspace:list_files"
+  - "workspace:read_file"
+  - "workspace:search_text"
+  - "context7:*"
+  - "grafana:*"
+  - "postgres:*"
+required_servers: []
+handoffs: []
+verification: [schema, evidence_exists]
+budget: { max_turns: 40, max_tool_calls: 120, max_refinements: 0, max_output_repairs: 2 }

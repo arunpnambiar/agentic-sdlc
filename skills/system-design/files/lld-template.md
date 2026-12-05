@@ -1,0 +1,6 @@
+# LLD: [change]
+1. Acceptance mapping: [criterion -> elements]
+2. API contract: [format, path, errors, idempotency]
+3. Data: [expand step, backfill, contract step]
+4. Components: [port, responsibility, concurrency]
+5. Sequences: [happy path, main failure path]

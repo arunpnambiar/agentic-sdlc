@@ -1,0 +1,35 @@
+checks:
+  - id: read-before-write
+    check: Existing code was read before writing.
+    type: tool_called
+    tool: workspace__read_file
+    cause: "Steps 1: find the existing stack"
+  - id: claims-match-git
+    check: files_changed equals the files actually modified.
+    type: claims_match_writes
+    cause: "Report exactly what changed"
+  - id: signals-in-code
+    check: Every listed signal name appears in a changed file.
+    type: values_in_changed_files
+    field: "signals[].name"
+    cause: "Steps 7: report only wired signals"
+  - id: no-sensitive-logging
+    check: No added log call passes a credential-named value.
+    type: added_lines_exclude
+    pattern: '(?i)\b(log|logger|logging|console)\.\w+\([^\n]*[(,{]\s*(password|passwd|secret|api_?key|authorization)\s*[,)=:}]'
+    cause: "Decisions: never log secrets"
+  - id: citations
+    check: Every cited library id was fetched in this step.
+    type: citations_fetched
+    cause: "Steps 2: ground SDK usage"
+  - id: versions-sourced
+    check: Every new dependency version appears in a tool result.
+    type: values_in_tool_results
+    field: "new_dependencies[].version"
+    cause: "Steps 2: pin a verified version"
+  - id: no-secrets
+    check: Output and added lines contain no secret-shaped strings.
+    type: no_secrets
+    cause: "Guardrails: never write secrets"
+unverifiable:
+  - Whether telemetry arrives in the production backend.

@@ -1,0 +1,45 @@
+checks:
+  - id: oriented
+    check: The file tree was listed in this step.
+    type: tool_called
+    tool: workspace__list_files
+    cause: "Steps 1: orient before describing"
+  - id: code-read
+    check: At least one source file was read in this step.
+    type: tool_called
+    tool: workspace__read_file
+    cause: "Steps 1: read manifests and entrypoints"
+  - id: evidence-resolves
+    check: Every evidence reference points at an existing file and line.
+    type: evidence_resolves
+    cause: "Steps 5: cite path and line"
+  - id: evidence-read
+    check: Every cited file was read or returned by a search in this step.
+    type: evidence_was_read
+    cause: "Decisions: unread claims belong in open_questions"
+  - id: component-paths
+    check: Every component path exists in the workspace.
+    type: paths_exist
+    field: "components[].path"
+    cause: "Steps 1: describe only what is there"
+  - id: citations
+    check: Every cited library id was fetched in this step.
+    type: citations_fetched
+    cause: "Decisions: versions come from docs tools"
+  - id: requirements-read
+    check: The Jira issue named in the request was fetched.
+    type: input_ref_fetched
+    field: task.jira_key
+    tool: "atlassian__*"
+    if_available: true
+    cause: "Steps 6: requirements context"
+  - id: no-secrets
+    check: The output contains no secret-shaped strings.
+    type: no_secrets
+    cause: "Edge cases: refer to secrets by location"
+  - id: handoffs
+    check: Every requested handoff is allow-listed in skill.yaml.
+    type: handoffs_allowed
+    cause: "Decisions: hand off instead of doing"
+unverifiable:
+  - Whether the stated business rules mean what the cited lines do.

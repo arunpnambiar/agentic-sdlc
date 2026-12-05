@@ -1,0 +1,39 @@
+checks:
+  - id: repo-read
+    check: The repository was read or searched in this step.
+    type: tool_called
+    tool: "workspace__read_file|workspace__search_text|workspace__list_files"
+    cause: "Steps 1: start from the existing system"
+  - id: citations
+    check: Every cited library id was fetched in this step.
+    type: citations_fetched
+    cause: "Steps 6: verify platform claims"
+  - id: requirements-read
+    check: The Jira issue named in the request was fetched.
+    type: input_ref_fetched
+    field: task.jira_key
+    tool: "atlassian__*"
+    if_available: true
+    cause: "Steps 1: start from requirements"
+  - id: published-claim
+    check: A reported Confluence page id is backed by a create or update call.
+    type: tool_called
+    tool: "atlassian__create*ConfluencePage|atlassian__update*ConfluencePage"
+    when: { output: "adrs[].confluence_page_id", present: true }
+    cause: "Steps 5: report only what was published"
+  - id: no-unrequested-publish
+    check: Nothing was published when no space was named.
+    type: tool_not_called
+    tool: "atlassian__create*ConfluencePage|atlassian__update*ConfluencePage"
+    when: { param: confluence_space, present: false }
+    cause: "Decisions: publish only with params.confluence_space"
+  - id: no-secrets
+    check: The output contains no secret-shaped strings.
+    type: no_secrets
+    cause: "Edge cases"
+  - id: handoffs
+    check: Every requested handoff is allow-listed in skill.yaml.
+    type: handoffs_allowed
+    cause: "Handoffs are limited by the manifest"
+unverifiable:
+  - Whether the chosen style and targets fit the business.

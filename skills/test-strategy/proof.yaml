@@ -1,0 +1,33 @@
+checks:
+  - id: tests-read
+    check: Existing code or tests were read or searched.
+    type: tool_called
+    tool: "workspace__read_file|workspace__search_text|workspace__list_files"
+    cause: "Steps 1: read before planning"
+  - id: citations
+    check: Every cited library id was fetched in this step.
+    type: citations_fetched
+    cause: "Steps 5: ground tool choices"
+  - id: requirements-read
+    check: The Jira issue named in the request was fetched.
+    type: input_ref_fetched
+    field: task.jira_key
+    tool: "atlassian__*"
+    if_available: true
+    cause: "Steps 2: start from acceptance criteria"
+  - id: no-unrequested-issues
+    check: No Jira issue was created unless params asked for it.
+    type: tool_not_called
+    tool: "atlassian__createJiraIssue"
+    when: { param: create_jira_subtasks, present: false }
+    cause: "Decisions: create issues only on request"
+  - id: no-secrets
+    check: The output contains no secret-shaped strings.
+    type: no_secrets
+    cause: "Edge cases"
+  - id: handoffs
+    check: Every requested handoff is allow-listed in skill.yaml.
+    type: handoffs_allowed
+    cause: "Handoffs are limited by the manifest"
+unverifiable:
+  - Whether the scenarios cover the real risks of this product.

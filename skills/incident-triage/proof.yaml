@@ -1,0 +1,42 @@
+checks:
+  - id: telemetry-read
+    check: Error or metric data was fetched from a connected system.
+    type: tool_called
+    tool: "sentry__*|grafana__*"
+    if_available: true
+    cause: "Steps 1: start from telemetry"
+  - id: code-read
+    check: Implicated code was read.
+    type: tool_called
+    tool: workspace__read_file
+    cause: "Steps 2: read around each frame"
+  - id: evidence-resolves
+    check: Every path and line cited as evidence exists.
+    type: evidence_resolves
+    cause: "Steps 4: evidence for each hypothesis"
+  - id: evidence-read
+    check: Every cited file was read or returned by a search.
+    type: evidence_was_read
+    cause: "Steps 2: cite only what you read"
+  - id: frames-sourced
+    check: Every stack frame file appears in a tool result.
+    type: values_in_tool_results
+    field: "stack_frames[].file"
+    cause: "Steps 1: frames come from telemetry or code"
+  - id: requirements-read
+    check: The Jira issue named in the request was fetched.
+    type: input_ref_fetched
+    field: task.jira_key
+    tool: "atlassian__*"
+    if_available: true
+    cause: "Inputs: read the reported symptom"
+  - id: no-secrets
+    check: The output contains no secret-shaped strings.
+    type: no_secrets
+    cause: "Guardrails: never copy credentials"
+  - id: handoffs
+    check: Every requested handoff is allow-listed in skill.yaml.
+    type: handoffs_allowed
+    cause: "Decisions: hand off the fix"
+unverifiable:
+  - Whether the top hypothesis is the true root cause until the regression test is run.

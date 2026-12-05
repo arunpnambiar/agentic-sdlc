@@ -1,0 +1,50 @@
+checks:
+  - id: manifest-read
+    check: Manifests were read before editing.
+    type: tool_called
+    tool: workspace__read_file
+    cause: "Steps 1: read versions in use"
+  - id: guides-fetched
+    check: A documentation tool was called successfully.
+    type: tool_called
+    tool: "context7__*"
+    cause: "Steps 2: fetch the migration guide"
+  - id: citations
+    check: Every cited library id was fetched in this step.
+    type: citations_fetched
+    cause: "Steps 2: cite the guide"
+  - id: targets-sourced
+    check: Every applied target version appears in a tool result.
+    type: values_in_tool_results
+    field: "applied[].to_version"
+    cause: "Decisions: defer unsourced versions"
+  - id: manifests-changed
+    check: Every manifest of an applied upgrade is in the git diff.
+    type: paths_in_diff
+    field: "applied[].manifest"
+    cause: "Steps 4: edit the manifest"
+  - id: versions-written
+    check: Every applied target version appears in a changed file.
+    type: values_in_changed_files
+    field: "applied[].to_version"
+    cause: "Steps 5: report the version written"
+  - id: claims-match-git
+    check: files_changed equals the files actually modified.
+    type: claims_match_writes
+    cause: "Steps 6: list exactly what changed"
+  - id: no-suppressions
+    check: No added line skips a test or suppresses a lint or type error.
+    type: added_lines_exclude
+    pattern: '@ts-ignore|@ts-nocheck|eslint-disable|# type:\s*ignore|# noqa|@SuppressWarnings|@pytest\.mark\.skip|@Disabled|\b(it|test|describe)\.skip\('
+    cause: "Decisions: revert and defer instead"
+  - id: no-secrets
+    check: Output and added lines contain no secret-shaped strings.
+    type: no_secrets
+    cause: "Guardrails: never write secrets"
+  - id: handoffs
+    check: Every requested handoff is allow-listed in skill.yaml.
+    type: handoffs_allowed
+    cause: "Handoffs are limited by the manifest"
+unverifiable:
+  - Gates run against already-installed packages; reinstall with the new versions and run the tests again.
+  - Lockfiles must be regenerated with the project's package manager.

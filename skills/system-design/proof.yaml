@@ -1,0 +1,46 @@
+checks:
+  - id: repo-read
+    check: The code being changed was read or searched.
+    type: tool_called
+    tool: "workspace__read_file|workspace__search_text|workspace__list_files"
+    cause: "Steps 1: read before designing"
+  - id: citations
+    check: Every cited library id was fetched in this step.
+    type: citations_fetched
+    cause: "Decisions: ground library choices"
+  - id: requirements-read
+    check: The Jira issue named in the request was fetched.
+    type: input_ref_fetched
+    field: task.jira_key
+    tool: "atlassian__*"
+    if_available: true
+    cause: "Steps 2: start from acceptance criteria"
+  - id: live-schema
+    check: Schema changes were checked against a connected database.
+    type: tool_called
+    tool: "postgres__*"
+    when: { output: data_schema_changes, present: true }
+    if_available: true
+    cause: "Decisions: check the live schema"
+  - id: upstream-criteria
+    check: Every acceptance criterion found upstream has a design mapping.
+    type: upstream_values_covered
+    source: "business_rules[].acceptance_criteria[]"
+    field: "acceptance_mapping[].criterion"
+    cause: "Steps 2: no orphan criteria"
+  - id: no-unrequested-publish
+    check: Nothing was published when no space was named.
+    type: tool_not_called
+    tool: "atlassian__create*ConfluencePage|atlassian__update*ConfluencePage"
+    when: { param: confluence_space, present: false }
+    cause: "Decisions: publish only with params.confluence_space"
+  - id: no-secrets
+    check: The output contains no secret-shaped strings.
+    type: no_secrets
+    cause: "Edge cases"
+  - id: handoffs
+    check: Every requested handoff is allow-listed in skill.yaml.
+    type: handoffs_allowed
+    cause: "Handoffs are limited by the manifest"
+unverifiable:
+  - Whether the design satisfies the intent of each acceptance criterion.
