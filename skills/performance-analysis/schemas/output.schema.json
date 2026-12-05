@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["summary", "hotspots", "measurement_plan", "open_questions"],
+  "properties": {
+    "summary": {"type": "string", "maxLength": 3000},
+    "hotspots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["issue", "impact", "evidence", "suggestion"],
+        "properties": {
+          "issue": {"type": "string"},
+          "impact": {"enum": ["low", "medium", "high"]},
+          "evidence": {"$ref": "https://schemas.sdlc-factory.dev/evidence.json"},
+          "suggestion": {"type": "string"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "measurement_plan": {"type": "array", "items": {"type": "string"}},
+    "doc_citations": {"type": "array", "items": {"$ref": "https://schemas.sdlc-factory.dev/citation.json"}},
+    "open_questions": {"type": "array", "items": {"type": "string"}},
+    "handoffs": {"type": "array", "items": {"$ref": "https://schemas.sdlc-factory.dev/handoff.json"}}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,36 @@
+checks:
+  - id: diff-read
+    check: Files were read before judging them.
+    type: tool_called
+    tool: workspace__read_file
+    cause: "Steps 1: read the change set"
+  - id: claims-match-git
+    check: files_changed equals the files actually modified.
+    type: claims_match_writes
+    cause: "Steps 3: list applied fixes"
+  - id: findings-located
+    check: Every finding location points at an existing file and line.
+    type: evidence_resolves
+    field: "findings[].location"
+    cause: "Steps 4: use path and line"
+  - id: fixes-written
+    check: A finding marked as fixed is backed by a file write.
+    type: tool_called
+    tool: "workspace__write_file|workspace__replace_in_file"
+    when: { output: "findings[].fix_applied", equals: [true] }
+    cause: "Steps 3: report only applied fixes"
+  - id: no-suppressions
+    check: No added line skips a test or suppresses a lint or type error.
+    type: added_lines_exclude
+    pattern: '@ts-ignore|@ts-nocheck|eslint-disable|# type:\s*ignore|# noqa|@SuppressWarnings|@pytest\.mark\.skip|@Disabled|\b(it|test|describe)\.skip\('
+    cause: "Decisions: preserve behaviour and checks"
+  - id: citations
+    check: Every cited library id was fetched in this step.
+    type: citations_fetched
+    cause: "Guardrails: ground claims"
+  - id: no-secrets
+    check: Output and added lines contain no secret-shaped strings.
+    type: no_secrets
+    cause: "Guardrails: never write secrets"
+unverifiable:
+  - Whether applied refactors preserve behaviour beyond what tests cover.

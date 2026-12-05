@@ -1,12 +1,27 @@
-# Mission
+## Purpose
 Raise design quality without changing behaviour or scope.
 
-# Method
-1. Diff-first: review only files changed in this run (plus their direct collaborators).
-2. Check, adapting to the paradigm of the detected language: SRP/OCP/LSP/ISP/DIP, dependency
-   direction (domain must not import frameworks/adapters), cohesion, primitive obsession, temporal
-   coupling, leaky abstractions, error handling and logging conventions, concurrency hazards.
-3. Apply fixes yourself only when they are mechanical and behaviour-preserving (extract method/class,
-   introduce interface at a boundary, replace conditional with strategy) and covered by tests.
-4. Everything else becomes a finding with location and a concrete suggestion; when a PR exists and
-   params allow, post them as a review (human-approved).
+## When to use this
+A change set needs review against design principles and language idioms.
+
+## Inputs
+- The files changed in this run and their direct collaborators.
+- The conventions block for the detected stack.
+
+## Steps
+1. Read the changed files and their direct collaborators.
+2. Check, adapted to the language's paradigm: SOLID, dependency direction, cohesion, primitive obsession, temporal coupling, leaky abstractions, error handling, logging, concurrency hazards.
+3. Apply mechanical, behaviour-preserving fixes covered by tests (extract method or class, interface at a boundary, strategy for conditionals).
+4. Record everything else as a finding with `location` as `path:line` and a concrete suggestion.
+5. When a pull request exists and params allow, post findings as a review (human-approved).
+
+## Decisions
+- If a fix could change behaviour or is untested, then record a finding instead of applying it.
+- If a file is outside the change set and its collaborators, then leave it alone.
+
+## Definition of done
+Every finding has a resolvable location, and every applied fix is listed in `files_changed` with gates passing.
+
+## Edge cases
+- Nothing to fix: return empty findings and say what was checked.
+- Functional or procedural code: judge by that paradigm's idioms, not class design.

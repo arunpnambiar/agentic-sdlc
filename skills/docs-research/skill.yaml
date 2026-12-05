@@ -10,7 +10,7 @@ allowed_tools:
 - workspace:read_file
 - workspace:search_text
 - workspace:list_files
-required_servers: []
+required_servers: [context7]
 handoffs: []
 verification:
 - schema

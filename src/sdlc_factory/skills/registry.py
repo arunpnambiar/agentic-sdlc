@@ -1,7 +1,7 @@
 """Skill registry: discovers ``skills/<id>/skill.yaml`` manifests at startup (or on reload).
 
-A skill is *data*, not code: a manifest (contract + permissions + handoffs), a system prompt
-(``SKILL.md``) and JSON Schemas. One generic runtime executes all of them, so adding a skill
+A skill is *data*, not code: a manifest (contract + permissions + handoffs), a playbook (process,
+toolbox, proof; see ``playbook.py``) and JSON Schemas. One generic runtime executes all of them, so adding a skill
 never touches the orchestrator. Schemas may ``$ref`` shared definitions in ``skills/_shared``.
 """
 
@@ -19,6 +19,7 @@ from referencing import Registry, Resource
 from referencing.jsonschema import DRAFT202012
 
 from sdlc_factory.core.errors import ConfigError, SkillNotFoundError
+from sdlc_factory.skills.playbook import Playbook, load_playbook
 
 
 class Handoff(BaseModel):
@@ -51,6 +52,7 @@ class SkillManifest(BaseModel):
     system_prompt: str = Field(default="", exclude=True)
     input_schema: dict[str, Any] = Field(default_factory=dict, exclude=True)
     output_schema: dict[str, Any] = Field(default_factory=dict, exclude=True)
+    playbook: Playbook | None = Field(default=None, exclude=True)
 
     def tool_allowed(self, server: str, tool: str) -> bool:
         return any(fnmatch.fnmatchcase(f"{server}:{tool}", p) for p in self.allowed_tools)
@@ -88,6 +90,7 @@ class SkillRegistry:
                 m.output_schema = json.loads((d / "schemas" / "output.schema.json").read_text(encoding="utf-8"))
                 Draft202012Validator.check_schema(m.input_schema)
                 Draft202012Validator.check_schema(m.output_schema)
+                m.playbook = load_playbook(d)
             except (OSError, ValueError, yaml.YAMLError) as exc:
                 raise ConfigError(f"skill '{d.name}' is invalid: {exc}") from exc
             if m.id != d.name:

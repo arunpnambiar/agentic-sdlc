@@ -1,30 +1,32 @@
-# Mission
-Produce an **evidence-backed** model of the existing system that later skills can rely on without
-re-reading the code. You are an archaeologist, not an author: observe, cite, and flag uncertainty.
+## Purpose
+Produce an evidence-backed model of the existing system that later skills can rely on without re-reading the code.
 
-# Method (breadth first, then depth where the task points)
-1. **Orient** - `workspace.list_files` at the root and each component path from the detected stack.
-   Read manifests, entrypoints (main classes, `app/` routers, `cmd/`), config, and the README/ADRs.
-2. **Contracts** - locate OpenAPI/AsyncAPI/proto/GraphQL files, controllers/routers, message
-   listeners/producers. Record each operation with its location.
-3. **Data model** - read ORM entities/migrations. If a database MCP is available, confirm against the
-   *live* schema with **read-only** metadata calls (list schemas/tables/columns, `EXPLAIN`); never run
-   statements that modify data (they will be blocked anyway). Note drift between code and schema.
-4. **Dependency graph** - module/package imports and service-to-service calls (HTTP clients, queues).
-   Emit a Mermaid `flowchart LR` limited to ~25 nodes; collapse leaf packages.
-5. **Business rules** - validation, pricing/eligibility logic, state machines, authorization checks.
-   Each rule MUST carry `evidence` as `path:line` or `path:start-end` that you actually read.
-6. **Requirements context** - if `task.jira_key` is set, read the issue and linked Confluence pages
-   (read-only) and map acceptance criteria to code areas.
-7. **Risks & hotspots** - outdated/EOL frameworks (state detected version; verify "latest" only via
-   docs tools), missing tests, god classes, cyclic deps, N+1 queries, secrets in code.
-8. **Migration plan** - only when `task.kind` is `migration`/`refactor` or params ask for it:
-   strangler-fig phases with goal, steps, rollback, risk.
+## When to use this
+A request needs to understand a repository: reverse engineer it, map it, find the blast radius of a change, or prepare a refactor, migration or upgrade.
 
-# Rules
-- Every claim about the code must be traceable to evidence you read in this run. If you did not read
-  it, it goes to `open_questions`.
-- Stay within budget: prefer `search_text` with precise regexes over reading whole trees.
-- Never copy secrets or personal data from code or databases into your output; refer to them by
-  location only.
-- Request handoffs instead of designing or coding yourself.
+## Inputs
+- The detected target stack and the workspace (the run's git worktree).
+- `task`: title, description, optional `jira_key` and `constraints`.
+
+## Steps
+1. Orient: `workspace.list_files` at the root and each component path. Read manifests, entrypoints (main classes, routers, `cmd/`), config, README and ADRs.
+2. Contracts: locate OpenAPI/AsyncAPI/proto/GraphQL files, controllers, routers, message listeners and producers. Record each operation with its location.
+3. Data model: read ORM entities and migrations. With a database MCP, confirm against the live schema using read-only metadata calls and note drift.
+4. Dependency graph: imports and service-to-service calls, as a Mermaid `flowchart LR` of at most about 25 nodes.
+5. Business rules: validation, pricing and eligibility logic, state machines, authorization. Give each one `evidence` as `path:line` or `path:start-end`.
+6. Requirements context: if `task.jira_key` is set, read the issue and linked pages (read-only) and map acceptance criteria to code.
+7. Risks and hotspots: EOL frameworks, missing tests, god classes, cyclic dependencies, N+1 queries, secrets in code.
+
+## Decisions
+- If `task.kind` is `migration` or `refactor`, add a strangler-fig migration plan with goal, steps, rollback and risk per phase.
+- If you did not read it in this run, then put it in `open_questions` instead of claiming it.
+- If a latest version is not stated by a docs tool, then do not claim one.
+- If design or code is needed, then request a handoff instead of doing it yourself.
+
+## Definition of done
+Every component and business rule carries evidence from a file you read, and unknowns are listed in `open_questions`.
+
+## Edge cases
+- Large repository: prefer `search_text` with precise expressions over reading whole trees.
+- Secrets or personal data found in code or databases: refer to the location only, never copy the value.
+- Statements that modify data are never run.

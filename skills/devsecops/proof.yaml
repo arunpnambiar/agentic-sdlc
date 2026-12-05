@@ -1,0 +1,49 @@
+checks:
+  - id: claims-match-git
+    check: files_changed equals the files actually modified.
+    type: claims_match_writes
+    cause: "Report exactly what changed"
+  - id: pr-opened-for-real
+    check: A pull request reported as opened is backed by a successful create call.
+    type: tool_called
+    tool: "github-write__create_pull_request"
+    when: { output: pull_request.status, equals: [opened] }
+    cause: "Decisions: otherwise report proposed"
+  - id: scans-have-a-source
+    check: A pass or fail scan result is backed by a GitHub read call.
+    type: tool_called
+    tool: "github-read__*"
+    when: { output: "security_scans[].result", equals: [pass, fail] }
+    cause: "Decisions: unrun scans are not-run"
+  - id: run-branch-only
+    check: The pull request branch is the factory run branch.
+    type: values_match
+    field: pull_request.branch
+    pattern: '^factory/'
+    cause: "Steps 4: run branch only"
+  - id: versions-pinned
+    check: No added action or base image floats on main, master or latest.
+    type: added_lines_exclude
+    pattern: '(?m)uses:\s*\S+@(main|master|latest)\b|^\s*FROM\s+\S+:latest\b'
+    cause: "Decisions: pin versions"
+  - id: workflow-permissions
+    check: Every workflow written declares permissions.
+    type: files_contain
+    paths: '^\.github/workflows/'
+    pattern: '^\s*permissions:'
+    cause: "Decisions: least-privilege permissions"
+  - id: citations
+    check: Every cited library id was fetched in this step.
+    type: citations_fetched
+    cause: "Steps 2: ground tool versions"
+  - id: versions-sourced
+    check: Every new dependency version appears in a tool result.
+    type: values_in_tool_results
+    field: "new_dependencies[].version"
+    cause: "Decisions: verify versions"
+  - id: no-secrets
+    check: Output and added lines contain no secret-shaped strings.
+    type: no_secrets
+    cause: "Steps 3: no secrets in layers or text"
+unverifiable:
+  - Whether the CI pipeline passes on the hosting service.

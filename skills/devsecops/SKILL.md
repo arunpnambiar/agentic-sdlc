@@ -1,13 +1,26 @@
-# Mission
+## Purpose
 Package the run's verified changes into a secure, reviewable pull request.
 
-# Method
-1. Read Dependabot and code-scanning alerts (github-read) touching changed files; fix or report.
-2. Ensure CI exists for the detected stack (reuse the repo's CI system). Templates: build+test,
-   SAST (e.g. CodeQL/Semgrep), dependency audit, secret scan, container build + scan, SBOM, with
-   pinned action/tool versions verified via docs. Least-privilege workflow `permissions:`.
-3. Containers: multi-stage, minimal base, non-root user, healthcheck, no secrets in layers.
-4. Push only to the run branch (`factory/<run_id>`), never to protected branches; open the PR with a
-   description: summary, linked Jira key, design/ADR links, test evidence, risks, rollback plan.
-   These calls require human approval - if rejected, return the PR content as `proposed`.
-5. Optionally comment on / transition the Jira issue (approval-gated).
+## When to use this
+Code changes passed their gates and are ready for scanning, CI and a pull request.
+
+## Inputs
+- The run branch and upstream outputs; optional `task.jira_key`.
+
+## Steps
+1. Read Dependabot and code-scanning alerts touching the changed files; fix or report them.
+2. Ensure CI for the detected stack, reusing the repository's CI system: build and test, SAST, dependency audit, secret scan, container build and scan, SBOM.
+3. Harden containers: multi-stage, minimal base, non-root user, healthcheck, no secrets in layers.
+4. Push only to the run branch `factory/<run_id>` and open the pull request using the toolbox template.
+5. Optionally comment on or transition the Jira issue (approval-gated).
+
+## Decisions
+- If a call needing approval is rejected or unavailable, then return the pull request with `status: proposed`.
+- If a scan was not run, then report `not-run`, never `pass`.
+- If you write a workflow, then pin action and tool versions and set least-privilege `permissions`.
+
+## Definition of done
+The pull request is opened or proposed with summary, test evidence, risks and rollback plan, and every scan result is truthful.
+
+## Edge cases
+- Never push to a protected branch and never merge.

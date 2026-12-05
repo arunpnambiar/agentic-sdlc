@@ -7,7 +7,9 @@ Run lifecycle
   4. Plan      : Planner -> validated DAG (persisted)
   5. Execute   : ready steps in waves - read-only skills in parallel, code-writing skills serialized
                  (one worktree); each code step: checkpoint -> skill -> verify -> refine (bounded)
-                 -> success checkpoint, or rollback to the pre-step checkpoint
+                 -> success checkpoint, or rollback to the pre-step checkpoint. Every step also runs
+                 its playbook's proof checks; more than two failures on the first pass stops the step
+                 as a process fault (fix the playbook, not the output)
   6. Handoffs  : skills may request follow-up skills (manifest allow-list + global step cap)
   7. Persist   : every transition saved with CAS => any replica can resume the run
 """
@@ -32,6 +34,7 @@ from sdlc_factory.core.state import (
     WorkRequest,
 )
 from sdlc_factory.guardrails.hallucination import evidence_findings
+from sdlc_factory.guardrails.proof import ProofContext, ProofReport, run_proof
 from sdlc_factory.guardrails.rollback import GitWorkspace
 from sdlc_factory.guardrails.verification import Verifier
 from sdlc_factory.llm.provider import LLMProvider
@@ -43,7 +46,7 @@ from sdlc_factory.observability.logging import bound_context, get_logger
 from sdlc_factory.observability.tracing import get_metrics, tracer
 from sdlc_factory.persistence.store import StateStore
 from sdlc_factory.skills.registry import SkillManifest, SkillRegistry
-from sdlc_factory.skills.runtime import SkillInvocation, SkillResult, SkillRunner
+from sdlc_factory.skills.runtime import EvidenceLedger, SkillInvocation, SkillResult, SkillRunner
 from sdlc_factory.stack.conventions import ConventionPack, ConventionRegistry
 from sdlc_factory.stack.detector import Component, StackDetector
 
@@ -232,6 +235,8 @@ class Orchestrator:
             await self._persist(state)
             pre_step = await ws.checkpoint(f"{step.id} start") if skill.writes_code else None
             feedback: list[str] = []
+            ledger = EvidenceLedger()
+            written: set[str] = set()
             max_attempts = (skill.budget.max_refinements + 1) if skill.writes_code else 2
 
             for n in range(1, max_attempts + 1):
@@ -259,29 +264,52 @@ class Orchestrator:
                     feedback.append(f"{exc.code}: {exc.message}")
                     continue
 
-                if not skill.writes_code and "evidence_exists" in skill.verification:
+                ledger.merge(result.ledger)
+                problems: list[str] = []
+                verification: dict[str, Any] = {}
+                actual: set[str] = set()
+                this_attempt: set[str] = set()
+                if skill.writes_code:
+                    this_attempt = {p.replace("\\", "/") for p in changed}
+                    written |= this_attempt
+                    actual = await ws.changed_files(pre_step) if pre_step else set(this_attempt)
+                    report = await self.verifier.verify(ws.path, targets, actual, result.output, result.ledger)
+                    verification = report.model_dump()
+                    if report.infra_error:
+                        attempt.outcome, attempt.verification = "verification_failed", verification
+                        attempt.error = {"code": "TOOLCHAIN_MISSING", "message": report.feedback()}
+                        break
+                    if not report.passed:
+                        problems.append(report.feedback())
+                elif "evidence_exists" in skill.verification:
                     bogus = evidence_findings(result.output, ws.path)
+                    verification = {"passed": not bogus, "evidence": bogus}
                     if bogus:
-                        attempt.outcome = "verification_failed"
-                        attempt.verification = {"passed": False, "evidence": bogus}
-                        feedback.append("Evidence references that do not exist:\n" + "\n".join(bogus[:20]))
-                        continue
+                        problems.append("Evidence references that do not exist:\n" + "\n".join(bogus[:20]))
+
+                added = await ws.added_text(pre_step, actual & written) if pre_step else {}
+                proof = self._prove(skill, step, state, ws.path, result, ledger, actual, this_attempt, added)
+                if proof is not None:
+                    verification["proof"] = proof.model_dump()
+                    log.info("proof", passed=proof.passed, lines=proof.lines())
+                    if not proof.passed:
+                        problems.append(proof.feedback())
+                attempt.verification = verification or None
+
+                if problems:
+                    attempt.outcome = "verification_failed"
+                    self._metrics.refinements.add(1, {"skill": skill.id})
+                    # More than two failed checks on the first pass: the process is at fault, so stop.
+                    if n == 1 and proof is not None and len(proof.failures) > 2:
+                        attempt.outcome = "process_fault"
+                        attempt.error = {"code": "PROCESS_FAULT", "message": proof.diagnosis()}
+                        break
+                    feedback.append("\n\n".join(problems))
+                    await self._persist(state)
+                    continue
 
                 if skill.writes_code:
-                    actual = await ws.changed_files(pre_step) if pre_step else set(changed)
-                    report = await self.verifier.verify(ws.path, targets, actual, result.output, result.ledger)
-                    attempt.verification = report.model_dump()
-                    if not report.passed:
-                        attempt.outcome = "verification_failed"
-                        self._metrics.refinements.add(1, {"skill": skill.id})
-                        if report.infra_error:
-                            attempt.error = {"code": "TOOLCHAIN_MISSING", "message": report.feedback()}
-                            break
-                        feedback.append(report.feedback())
-                        await self._persist(state)
-                        continue
                     attempt.checkpoint = await ws.checkpoint(f"{step.id} verified (attempt {n})")
-
                 attempt.outcome = "succeeded"
                 await self._succeed(state, step, skill, result)
                 return
@@ -293,6 +321,34 @@ class Orchestrator:
             self._metrics.step_outcomes.add(1, {"skill": skill.id, "outcome": "failed"})
             state.errors.append({"step": step.id, "code": "STEP_FAILED", "attempts": len(step.attempts)})
             await self._persist(state)
+
+    def _prove(
+        self,
+        skill: SkillManifest,
+        step: PlanStep,
+        state: RunState,
+        root: Path,
+        result: SkillResult,
+        ledger: EvidenceLedger,
+        changed: set[str],
+        written: set[str],
+        added: dict[str, str],
+    ) -> ProofReport | None:
+        if skill.playbook is None:
+            return None
+        context = ProofContext(
+            root=root,
+            output=result.output,
+            ledger=ledger,
+            inputs=step.inputs,
+            upstream=state.outputs_for(step),
+            changed=changed,
+            written=written,
+            added=added,
+            tools_offered=result.tools_offered,
+            allowed_handoffs={h.to for h in skill.handoffs},
+        )
+        return run_proof(skill.playbook.proof, context)
 
     async def _succeed(self, state: RunState, step: PlanStep, skill: SkillManifest, result: SkillResult) -> None:
         step.output = result.output
@@ -313,6 +369,9 @@ class Orchestrator:
             raise HandoffRejectedError(f"{skill.id} may not hand off to '{target}'")
         if len(state.plan) >= self.settings.max_steps:
             raise HandoffRejectedError("global step cap reached")
+        missing = set(self.registry.get(target).required_servers) - set(self.shared.server_names)
+        if missing:  # a follow-up that cannot work would fail the whole run
+            raise HandoffRejectedError(f"'{target}' needs unconnected MCP servers: {sorted(missing)}")
         new_id = f"{step.id}-to-{target}"[:40]
         if any(s.id == new_id for s in state.plan):
             return  # idempotent on resume

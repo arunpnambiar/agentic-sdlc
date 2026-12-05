@@ -1,0 +1,34 @@
+checks:
+  - id: read-before-write
+    check: Existing code was read before writing.
+    type: tool_called
+    tool: workspace__read_file
+    cause: "Steps 1: read the paths first"
+  - id: claims-match-git
+    check: files_changed equals the files actually modified.
+    type: claims_match_writes
+    cause: "Report exactly what changed"
+  - id: tests-with-source
+    check: A change to source files includes a change to test files.
+    type: tests_with_source
+    cause: "Steps 6: test each policy"
+  - id: no-swallowed-errors
+    check: No added code catches an error and does nothing.
+    type: added_lines_exclude
+    pattern: 'except[^\n:]*:\s*pass\b|catch\s*(\([^)]*\))?\s*\{\s*\}'
+    cause: "Decisions: handle, translate or re-raise"
+  - id: citations
+    check: Every cited library id was fetched in this step.
+    type: citations_fetched
+    cause: "Steps 6: ground library usage"
+  - id: versions-sourced
+    check: Every new dependency version appears in a tool result.
+    type: values_in_tool_results
+    field: "new_dependencies[].version"
+    cause: "Steps 6: pin a verified version"
+  - id: no-secrets
+    check: Output and added lines contain no secret-shaped strings.
+    type: no_secrets
+    cause: "Guardrails: never write secrets"
+unverifiable:
+  - Whether timeout and retry values suit production traffic.

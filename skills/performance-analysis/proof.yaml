@@ -1,0 +1,29 @@
+checks:
+  - id: searched
+    check: The code was searched or listed.
+    type: tool_called
+    tool: "workspace__search_text|workspace__list_files"
+    cause: "Steps 1: search for patterns"
+  - id: candidates-read
+    check: Candidate files were read.
+    type: tool_called
+    tool: workspace__read_file
+    cause: "Steps 2: read before reporting"
+  - id: evidence-resolves
+    check: Every evidence reference points at an existing file and line.
+    type: evidence_resolves
+    cause: "Steps 3: cite path and line"
+  - id: evidence-read
+    check: Every cited file was read or returned by a search.
+    type: evidence_was_read
+    cause: "Steps 2: read before reporting"
+  - id: citations
+    check: Every cited library id was fetched in this step.
+    type: citations_fetched
+    cause: "Guardrails: ground claims"
+  - id: no-secrets
+    check: The output contains no secret-shaped strings.
+    type: no_secrets
+    cause: "Guardrails: never copy secrets"
+unverifiable:
+  - "Actual impact: run the measurement plan before changing code."

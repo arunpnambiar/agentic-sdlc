@@ -53,6 +53,21 @@ TEMPLATES: dict[str, list[StepSpec]] = {
         ("e2e", "playwright-automation", "Generate automation suites", ["test-plan"]),
     ],
     "review": [("review", "clean-design-review", "Review the change set", [])],
+    "upgrade": [
+        ("discover", "reverse-engineering", "Map manifests, versions in use and upgrade blast radius", []),
+        ("research", "docs-research", "Find target versions and breaking changes", ["discover"]),
+        ("upgrade", "application-upgrade", "Upgrade in small verified increments", ["discover", "research"]),
+        ("review", "clean-design-review", "Review the upgrade changes", ["upgrade"]),
+        ("ship", "devsecops", "Scan and open PR", ["review"]),
+    ],
+    "document": [
+        ("discover", "reverse-engineering", "Map the codebase with evidence", []),
+        ("document", "documentation", "Write onboarding and architecture docs from evidence", ["discover"]),
+    ],
+    "performance": [
+        ("discover", "reverse-engineering", "Map request paths, data access and external calls", []),
+        ("analyze", "performance-analysis", "Locate likely hotspots and how to measure them", ["discover"]),
+    ],
     "refactor": [
         ("discover", "reverse-engineering", "Map dependencies and hotspots", []),
         ("design", "system-design", "Target design + migration steps", ["discover"]),

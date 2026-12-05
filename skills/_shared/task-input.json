@@ -9,7 +9,7 @@
       "type": "object",
       "required": ["kind", "title"],
       "properties": {
-        "kind": {"enum": ["feature", "bugfix", "refactor", "migration", "tests", "review", "incident", "discovery"]},
+        "kind": {"enum": ["feature", "bugfix", "refactor", "migration", "tests", "review", "incident", "discovery", "upgrade", "document", "performance"]},
         "title": {"type": "string", "maxLength": 300},
         "description": {"type": "string", "maxLength": 20000},
         "jira_key": {"type": "string", "pattern": "^[A-Z][A-Z0-9]+-\\d+$"},
