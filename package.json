@@ -1,8 +1,8 @@
 {
   "name": "sdlc-factory-skills",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "One-command installer for the SDLC Factory skills, workflows and agents.",
+  "description": "41 SDLC skills, slash commands and agent personas for Claude Code, Copilot, Codex, Cursor, Antigravity and more, with machine-checked proof for every skill.",
   "license": "Apache-2.0",
   "type": "module",
   "repository": {
@@ -23,9 +23,30 @@
   "scripts": {
     "plugin": "node scripts/build-plugin.mjs",
     "plugin:check": "node scripts/build-plugin.mjs --check",
-    "test": "node --test tests/node/install.test.mjs"
+    "lint:skills": "node scripts/lint-skills.mjs",
+    "evals": "node scripts/routing-evals.mjs --min-rank1 0.85",
+    "evals:behavior": "node scripts/behavior-evals.mjs",
+    "site": "node scripts/build-site.mjs",
+    "test": "node --test tests/node/install.test.mjs tests/node/hooks.test.mjs tests/node/evals.test.mjs"
   },
   "devDependencies": {
     "yaml": "^2.8.0"
-  }
+  },
+  "keywords": [
+    "agent-skills",
+    "claude-code",
+    "claude-code-plugin",
+    "github-copilot",
+    "codex",
+    "cursor",
+    "gemini-cli",
+    "mcp",
+    "ai-agents",
+    "sdlc",
+    "code-review",
+    "test-driven-development",
+    "spec-driven-development",
+    "devsecops"
+  ],
+  "homepage": "https://arunpnambiar.github.io/agentic-sdlc/"
 }

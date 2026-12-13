@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "summary",
+    "files_changed",
+    "tests_added",
+    "slices",
+    "open_questions"
+  ],
+  "properties": {
+    "summary": {
+      "type": "string",
+      "maxLength": 3000
+    },
+    "files_changed": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.sdlc-factory.dev/file-change.json"
+      }
+    },
+    "tests_added": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "slices": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "open_questions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "handoffs": {
+      "type": "array",
+      "items": {
+        "$ref": "https://schemas.sdlc-factory.dev/handoff.json"
+      }
+    }
+  },
+  "additionalProperties": false
+}

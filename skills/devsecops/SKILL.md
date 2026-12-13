@@ -24,3 +24,13 @@ The pull request is opened or proposed with summary, test evidence, risks and ro
 
 ## Edge cases
 - Never push to a protected branch and never merge.
+
+## Excuses to refuse
+| Excuse | Why it is wrong |
+| --- | --- |
+| "The scan warnings are probably false" | Show why before dismissing one. |
+| "Push now, scan later" | A pushed secret is already exposed. |
+
+## Red flags
+- A pull request reported as opened with no tool call.
+- A scan result with no command behind it.

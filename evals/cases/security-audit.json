@@ -1,0 +1,12 @@
+{
+  "skill": "security-audit",
+  "positive": [
+    "security audit and threat model of this service",
+    "are there vulnerabilities in this change",
+    "check authorization and injection risks"
+  ],
+  "negative": [
+    "make the dashboard load faster",
+    "split the spec into tasks"
+  ]
+}

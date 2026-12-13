@@ -1,0 +1,5 @@
+- Correctness: nulls, limits, retries, partial failure.
+- Readability: names, size, surprises.
+- Architecture: dependency direction, duplication, fit.
+- Security: validation, object-level authorisation, secrets, new packages.
+- Performance: N+1, pagination, timeouts.

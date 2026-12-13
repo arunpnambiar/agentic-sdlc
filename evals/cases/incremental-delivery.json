@@ -1,0 +1,12 @@
+{
+  "skill": "incremental-delivery",
+  "positive": [
+    "implement the next task in thin slices and commit each",
+    "build this feature incrementally",
+    "work through the plan one slice at a time"
+  ],
+  "negative": [
+    "write the onboarding guide",
+    "rank these security findings"
+  ]
+}

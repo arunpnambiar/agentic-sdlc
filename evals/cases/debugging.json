@@ -1,0 +1,12 @@
+{
+  "skill": "debugging",
+  "positive": [
+    "the tests are failing, find the root cause",
+    "debug this unexpected behaviour",
+    "the build broke after my change"
+  ],
+  "negative": [
+    "brainstorm a new product idea",
+    "write an ADR for the queue choice"
+  ]
+}

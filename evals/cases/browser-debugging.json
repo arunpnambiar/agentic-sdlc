@@ -1,0 +1,12 @@
+{
+  "skill": "browser-debugging",
+  "positive": [
+    "check the console and network in the browser with devtools",
+    "the page renders wrong in the browser, inspect the DOM",
+    "verify this UI change while it runs in Chrome"
+  ],
+  "negative": [
+    "design the database schema",
+    "write a proposal for the idea"
+  ]
+}

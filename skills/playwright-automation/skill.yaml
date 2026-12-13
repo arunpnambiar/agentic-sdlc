@@ -1,7 +1,7 @@
 id: playwright-automation
 name: Modern Test Automation (Playwright + Playwright MCP)
 version: 1.0.0
-description: Generate self-healing Playwright E2E (UI) and API suites from the test plan - explores the running app via Playwright MCP accessibility snapshots, writes page objects with role/label locators, executes the suite, and traces every test to acceptance criteria.
+description: "Generate self-healing Playwright E2E (UI) and API suites from the test plan - explores the running app via Playwright MCP accessibility snapshots, writes page objects with role/label locators, executes the suite, and traces every test to acceptance criteria. Automates user journeys such as login or checkout as end-to-end browser tests."
 tier: worker
 writes_code: true
 allowed_tools:

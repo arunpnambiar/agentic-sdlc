@@ -1,0 +1,17 @@
+id: specification
+name: "Specification"
+version: 1.0.0
+description: "Write a reviewable spec with objective, acceptance criteria, boundaries and test approach before code is written."
+tier: worker
+writes_code: true
+allowed_tools:
+  - "workspace:*"
+  - "context7:*"
+  - "github-read:get_file_contents"
+  - "github-read:search_code"
+required_servers: []
+handoffs:
+  - { to: task-planning, when: "the spec is approved" }
+  - { to: requirements-interview, when: "criteria cannot be written yet" }
+verification: [schema, grounding, convention_gates]
+budget: { max_turns: 50, max_tool_calls: 160, max_refinements: 2, max_output_repairs: 2 }

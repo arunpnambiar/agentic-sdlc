@@ -1,0 +1,18 @@
+id: incremental-delivery
+name: "Incremental Delivery"
+version: 1.0.0
+description: "Build a change in thin slices, each implemented, tested, verified and committed before the next starts. Builds a feature incrementally, one slice at a time."
+tier: worker
+writes_code: true
+allowed_tools:
+  - "workspace:*"
+  - "context7:*"
+  - "github-read:get_file_contents"
+  - "github-read:search_code"
+required_servers: []
+handoffs:
+  - { to: test-driven-development, when: "behaviour needs tests first" }
+  - { to: debugging, when: "a slice fails unexpectedly" }
+  - { to: git-workflow, when: "commits need shaping" }
+verification: [schema, grounding, convention_gates]
+budget: { max_turns: 50, max_tool_calls: 160, max_refinements: 2, max_output_repairs: 2 }

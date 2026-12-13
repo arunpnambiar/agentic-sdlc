@@ -1,0 +1,12 @@
+{
+  "skill": "system-design",
+  "positive": [
+    "create the low level design for this feature",
+    "design classes, sequence diagrams and data model",
+    "detail the design against the acceptance criteria"
+  ],
+  "negative": [
+    "run the security scan",
+    "check the browser console"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "skill": "performance-analysis",
+  "positive": [
+    "why is this application slow",
+    "locate performance hotspots and N+1 queries",
+    "analyse where latency comes from"
+  ],
+  "negative": [
+    "write failing tests first",
+    "create a branch and tag a release"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "skill": "code-review",
+  "positive": [
+    "review this pull request before merge",
+    "code review of my changes with severity labels",
+    "is this change ready to merge"
+  ],
+  "negative": [
+    "fix the broken build",
+    "instrument the service with metrics"
+  ]
+}

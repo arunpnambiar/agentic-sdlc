@@ -200,8 +200,9 @@ class ChatCompletionsProvider(_HTTPProvider):
         usage = data.get("usage") or {}
         tokens_in, tokens_out = usage.get("prompt_tokens", 0), usage.get("completion_tokens", 0)
         self._count(model, tokens_in, tokens_out)
+        content = raw.get("content")
         return LLMResponse(
-            text=raw.get("content") if isinstance(raw.get("content"), str) else "",
+            text=content if isinstance(content, str) else "",
             tool_calls=calls,
             stop_reason=choices[0].get("finish_reason") or "stop",
             input_tokens=tokens_in,

@@ -1,0 +1,12 @@
+{
+  "skill": "application-upgrade",
+  "positive": [
+    "upgrade Spring Boot to the next major version",
+    "bump the Java version and fix breaking changes",
+    "update our outdated framework dependencies"
+  ],
+  "negative": [
+    "review this pull request",
+    "write the onboarding guide"
+  ]
+}

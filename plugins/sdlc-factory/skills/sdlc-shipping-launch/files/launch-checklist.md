@@ -1,0 +1,5 @@
+- Env vars and migrations applied in staging.
+- Health check and alerts live.
+- Flag default and owner.
+- Stages: internal, small share, half, all, with stop limits.
+- Who watches, for how long.

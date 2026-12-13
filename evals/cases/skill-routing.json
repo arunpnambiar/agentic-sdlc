@@ -1,0 +1,12 @@
+{
+  "skill": "skill-routing",
+  "positive": [
+    "which skill should handle this request",
+    "I am starting a session, what workflow applies here",
+    "route this task to the right skill"
+  ],
+  "negative": [
+    "write a failing test for this bug",
+    "add an index to the orders table"
+  ]
+}

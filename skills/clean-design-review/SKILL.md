@@ -25,3 +25,13 @@ Every finding has a resolvable location, and every applied fix is listed in `fil
 ## Edge cases
 - Nothing to fix: return empty findings and say what was checked.
 - Functional or procedural code: judge by that paradigm's idioms, not class design.
+
+## Excuses to refuse
+| Excuse | Why it is wrong |
+| --- | --- |
+| "It works, so the design is fine" | Design problems show up on the next change. |
+| "Add an interface for flexibility" | Abstraction with one user is cost without benefit. |
+
+## Red flags
+- Findings with no file or line.
+- Style preferences reported as defects.

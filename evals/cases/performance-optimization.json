@@ -1,0 +1,12 @@
+{
+  "skill": "performance-optimization",
+  "positive": [
+    "optimize this slow endpoint and measure before and after",
+    "improve core web vitals on the page",
+    "reduce memory and latency to meet the budget"
+  ],
+  "negative": [
+    "add authentication",
+    "review naming in this file"
+  ]
+}

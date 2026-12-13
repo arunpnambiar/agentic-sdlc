@@ -1,0 +1,12 @@
+{
+  "skill": "adversarial-review",
+  "positive": [
+    "challenge this decision, try to prove it wrong",
+    "get a skeptical second opinion before we run this migration",
+    "adversarial review of a high stakes change"
+  ],
+  "negative": [
+    "add logging to the service",
+    "write the README"
+  ]
+}

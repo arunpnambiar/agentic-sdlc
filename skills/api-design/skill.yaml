@@ -1,0 +1,17 @@
+id: api-design
+name: "API and Interface Design"
+version: 1.0.0
+description: "Design contracts first, with consistent errors, validation at the boundary and backward-compatible change. Use it to add or change an endpoint without breaking existing clients."
+tier: worker
+writes_code: true
+allowed_tools:
+  - "workspace:*"
+  - "context7:*"
+  - "github-read:get_file_contents"
+  - "github-read:search_code"
+required_servers: []
+handoffs:
+  - { to: deprecation-migration, when: "an old contract must be retired" }
+  - { to: security-audit, when: "the interface is exposed publicly" }
+verification: [schema, grounding, convention_gates]
+budget: { max_turns: 50, max_tool_calls: 160, max_refinements: 2, max_output_repairs: 2 }

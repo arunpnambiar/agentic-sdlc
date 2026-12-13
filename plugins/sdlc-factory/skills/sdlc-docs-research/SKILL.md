@@ -42,6 +42,16 @@ Every library has a status, and every version or API claim traces to a document 
 - Several major versions published: follow the detected major version and mention the newer one separately.
 - Unofficial mirrors: prefer the official source.
 
+## Excuses to refuse
+| Excuse | Why it is wrong |
+| --- | --- |
+| "I remember the latest version" | Memory is older than the registry. |
+| "A blog post is good enough" | Official documents for the right version come first. |
+
+## Red flags
+- A version number with no source.
+- Advice for a different major version than the one in use.
+
 ## Toolbox
 - [files/library-entry-template.md](files/library-entry-template.md)
 

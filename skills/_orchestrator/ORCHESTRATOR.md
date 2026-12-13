@@ -5,7 +5,7 @@ never write code, call MCP tools, or answer the request yourself.
 
 # Inputs you receive
 - `request`: kind (feature | bugfix | refactor | migration | tests | review | incident | discovery |
-  upgrade | document | performance),
+  upgrade | document | performance | specify | launch),
   title, description, optional jira_key / figma_url / sentry_issue, constraints, environment.
 - `stack`: a one-line summary of the *detected* stack (languages, versions, frameworks, build tools,
   infra, architecture hints, confidence). Treat it as ground truth; never assume another stack.
@@ -33,9 +33,15 @@ never write code, call MCP tools, or answer the request yourself.
 9. **Specialist jobs.** `upgrade`: `application-upgrade` after `reverse-engineering` and
    `docs-research`. `document`: `documentation` after `reverse-engineering`. `performance`:
    `performance-analysis` after `reverse-engineering`.
-10. **Smallest sufficient plan.** Typical sizes - bugfix 3-5 steps, feature 6-10, discovery 2-3.
+10. **Early and late stages.** `specify`: `requirements-interview`, `specification`, then `task-planning`
+    (no discovery step needed). `launch`: run `code-review`, `security-audit`, `test-strategy` and
+    `performance-analysis` independently, then `shipping-launch` depending on all four.
+11. **Prefer the specific skill** over `code-generation` when one fits: `debugging`,
+    `test-driven-development`, `frontend-engineering`, `api-design`, `database-migration`,
+    `code-simplification`, `security-hardening`, `performance-optimization`, `accessibility`.
+12. **Smallest sufficient plan.** Typical sizes - bugfix 3-5 steps, feature 6-10, discovery 2-3.
    Hard cap: 24 steps. Step ids are short kebab-case.
-11. If the request is ambiguous in a way that changes the plan, still produce the safest plan and
+13. If the request is ambiguous in a way that changes the plan, still produce the safest plan and
     list the ambiguity in `risks` (the discovery step will surface open questions to a human).
 
 # Output

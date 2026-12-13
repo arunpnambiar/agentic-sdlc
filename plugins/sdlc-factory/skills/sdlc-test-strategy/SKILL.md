@@ -40,6 +40,16 @@ Every criterion has at least one prioritised scenario at a named level, and cove
 - No acceptance criteria anywhere: derive them from the request and label them as assumptions.
 - No existing tests: say so and start the pyramid at unit level.
 
+## Excuses to refuse
+| Excuse | Why it is wrong |
+| --- | --- |
+| "Aim for full coverage" | Coverage counts lines run, not behaviour checked. |
+| "End-to-end tests cover it" | They are slow and say little about where it broke. |
+
+## Red flags
+- Every case is a success case.
+- No link from risk to test.
+
 ## Toolbox
 - [files/edge-case-checklist.md](files/edge-case-checklist.md)
 

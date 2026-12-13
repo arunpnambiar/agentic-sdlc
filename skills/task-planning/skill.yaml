@@ -1,0 +1,17 @@
+id: task-planning
+name: "Task Planning"
+version: 1.0.0
+description: "Break an approved spec into small, ordered, verifiable tasks with dependencies and checkpoints."
+tier: worker
+writes_code: true
+allowed_tools:
+  - "workspace:*"
+  - "context7:*"
+  - "github-read:get_file_contents"
+  - "github-read:search_code"
+required_servers: []
+handoffs:
+  - { to: incremental-delivery, when: "the plan is approved" }
+  - { to: specification, when: "the spec is missing or unclear" }
+verification: [schema, grounding, convention_gates]
+budget: { max_turns: 50, max_tool_calls: 160, max_refinements: 2, max_output_repairs: 2 }

@@ -1,0 +1,19 @@
+id: code-review
+name: "Code Review"
+version: 1.0.0
+description: "Review a change for correctness, readability, architecture, security and performance, with severity labels."
+tier: worker
+writes_code: false
+allowed_tools:
+  - "workspace:list_files"
+  - "workspace:read_file"
+  - "workspace:search_text"
+  - "context7:*"
+  - "github-read:get_file_contents"
+  - "github-read:search_code"
+required_servers: []
+handoffs:
+  - { to: security-audit, when: "security findings need depth" }
+  - { to: code-simplification, when: "complexity is the main problem" }
+verification: [schema, evidence_exists]
+budget: { max_turns: 50, max_tool_calls: 160, max_refinements: 0, max_output_repairs: 2 }

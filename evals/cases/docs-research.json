@@ -1,0 +1,12 @@
+{
+  "skill": "docs-research",
+  "positive": [
+    "check the official documentation for this library version",
+    "what are the breaking changes in the latest release of this SDK",
+    "is this API deprecated in the version we use"
+  ],
+  "negative": [
+    "commit my changes",
+    "fix keyboard navigation"
+  ]
+}

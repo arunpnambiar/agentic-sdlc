@@ -15,7 +15,7 @@ checks:
   - id: tests-listed
     check: Every file in tests_added is in the git diff.
     type: paths_in_diff
-    field: tests_added
+    field: "tests_added[]"
     cause: "Steps 6: report only tests you wrote"
   - id: no-suppressions
     check: No added line skips a test or suppresses a lint or type error.

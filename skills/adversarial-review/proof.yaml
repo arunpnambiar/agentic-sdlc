@@ -1,0 +1,24 @@
+checks:
+  - id: read-first
+    check: "Project files were read before reporting."
+    type: tool_called
+    tool: "workspace__read_file"
+    cause: "Steps 1: read first"
+  - id: evidence-resolves
+    check: "Every evidence reference points at an existing line."
+    type: evidence_resolves
+    cause: "Definition of done: cite path and line"
+  - id: evidence-read
+    check: "Every cited file was read or returned by a search."
+    type: evidence_was_read
+    cause: "Definition of done: cite only what you read"
+  - id: no-secrets
+    check: "Output and added lines contain no secret-shaped strings."
+    type: no_secrets
+    cause: "Guardrails: never write secrets"
+  - id: handoffs
+    check: "Every requested handoff is allow-listed in skill.yaml."
+    type: handoffs_allowed
+    cause: "Decisions: hand off wider work"
+unverifiable:
+  - "Whether the reviewer really had a fresh context."

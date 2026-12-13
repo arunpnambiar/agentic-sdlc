@@ -1,0 +1,19 @@
+id: security-audit
+name: "Security Audit"
+version: 1.0.0
+description: "Threat model a change or service and report exploitable weaknesses ranked by impact, without editing code. Checks for vulnerabilities, missing authorization and injection risks."
+tier: worker
+writes_code: false
+allowed_tools:
+  - "workspace:list_files"
+  - "workspace:read_file"
+  - "workspace:search_text"
+  - "context7:*"
+  - "github-read:get_file_contents"
+  - "github-read:search_code"
+required_servers: []
+handoffs:
+  - { to: security-hardening, when: "findings need fixing" }
+  - { to: devsecops, when: "scans should run in CI" }
+verification: [schema, evidence_exists]
+budget: { max_turns: 50, max_tool_calls: 160, max_refinements: 0, max_output_repairs: 2 }

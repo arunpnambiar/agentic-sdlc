@@ -53,16 +53,60 @@ export const TOOLS = {
     agentFile: (name) => `${name}.md`,
     next: "Reopen the project, then type /sdlc- to pick a workflow or skill.",
   },
+  cursor: {
+    label: "Cursor",
+    project: { skills: ".cursor/skills", agents: ".cursor/agents" },
+    global: (home) => ({ skills: path.join(home, ".cursor", "skills"), agents: path.join(home, ".cursor", "agents") }),
+    agentFile: (name) => `${name}.md`,
+    next: "Reload the window, then type /sdlc- in chat.",
+  },
+  gemini: {
+    label: "Gemini CLI (enterprise or paid API key)",
+    project: { skills: ".gemini/skills", commands: ".gemini/commands" },
+    global: (home) => ({ skills: path.join(home, ".gemini", "skills"), commands: path.join(home, ".gemini", "commands") }),
+    next: "Restart Gemini CLI; /sdlc- lists the commands.",
+  },
+  opencode: {
+    label: "OpenCode",
+    project: { skills: ".opencode/skills" },
+    global: (home) => ({ skills: path.join(home, ".config", "opencode", "skills") }),
+    next: "Restart OpenCode and ask for a skill by name.",
+  },
+  windsurf: {
+    label: "Devin Desktop (formerly Windsurf)",
+    project: { skills: ".windsurf/skills" },
+    global: (home) => ({ skills: path.join(home, ".codeium", "windsurf", "skills") }),
+    next: "Reload the app and ask for a skill by name.",
+  },
+  kiro: {
+    label: "Kiro",
+    project: { skills: ".kiro/skills" },
+    global: (home) => ({ skills: path.join(home, ".kiro", "skills") }),
+    next: "Restart Kiro and ask for a skill by name.",
+  },
+  commandcode: {
+    label: "Command Code",
+    project: { skills: ".commandcode/skills" },
+    global: (home) => ({ skills: path.join(home, ".commandcode", "skills") }),
+    next: "Type /sdlc- to pick a skill.",
+  },
 };
+
+// Installed when no tool is named; "all" adds the rest.
+export const DEFAULT_TOOLS = ["copilot", "claude", "codex", "antigravity"];
 
 export const USAGE = `Usage: sdlc-factory-install [tool ...] [options]
 
-Tools:  ${Object.keys(TOOLS).join(", ")}, all (default: all)
+Tools:  ${Object.keys(TOOLS).join(", ")}, all
+        (default: ${DEFAULT_TOOLS.join(", ")})
 
 Options:
   --global     install for your user account instead of one project
   --dir PATH   project to install into (default: current folder)
   --dry-run    list what would be written, write nothing
+  --list       list the skills, commands and agents, then exit
+  --only A,B   install only these skills (names with or without "sdlc-")
+  --hooks      also add the optional Claude Code hooks (guard, session start, docs cache)
   --help       show this text`;
 
 function walk(dir, base = dir) {
@@ -86,7 +130,9 @@ export function loadPlugin(source = SOURCE) {
     if (!description) throw new Error(`unreadable agent file ${file}`);
     return { name: file.replace(/\.agent\.md$/, ""), text, description: JSON.parse(description[1]), body: parts[2] };
   });
-  return { skills, agents };
+  const commandDir = path.join(source, "gemini-commands");
+  const commands = fs.readdirSync(commandDir).map((file) => ({ file, text: read(path.join(commandDir, file)) }));
+  return { skills, agents, commands };
 }
 
 function agentText(tool, agent) {
@@ -105,6 +151,38 @@ function isForeign(file) {
   return fs.existsSync(file) && !OURS.test(read(file));
 }
 
+const HOOK_DIR = ".claude/hooks/sdlc-factory";
+
+export function hookSettings() {
+  const run = (file) => ({ type: "command", command: `node "$CLAUDE_PROJECT_DIR/${HOOK_DIR}/${file}"`, timeout: 15 });
+  return {
+    hooks: {
+      SessionStart: [{ hooks: [run("session-start.mjs")] }],
+      PreToolUse: [
+        { matcher: "Bash|Edit|Write", hooks: [run("guard.mjs")] },
+        { matcher: "WebFetch", hooks: [run("doc-cache.mjs")] },
+      ],
+      PostToolUse: [{ matcher: "WebFetch", hooks: [run("doc-cache.mjs")] }],
+    },
+  };
+}
+
+// Never edits an existing settings.json: merging someone's settings is theirs to do.
+export function planHooks(dir, source = SOURCE) {
+  const writes = new Map();
+  const conflicts = [];
+  for (const file of fs.readdirSync(path.join(source, "hooks"))) {
+    const target = path.join(dir, HOOK_DIR, file);
+    const text = read(path.join(source, "hooks", file));
+    if (fs.existsSync(target) && !read(target).includes("Claude Code")) conflicts.push(target);
+    else writes.set(target, text);
+  }
+  const settings = path.join(dir, ".claude", "settings.json");
+  const wanted = `${JSON.stringify(hookSettings(), null, 2)}\n`;
+  if (!fs.existsSync(settings)) writes.set(settings, wanted);
+  return { writes, conflicts, manual: fs.existsSync(settings) && read(settings) !== wanted ? wanted : null };
+}
+
 // Works out every write before making any, so a conflict leaves the target untouched.
 export function plan(tools, { dir, home, env, global: isGlobal }, plugin = loadPlugin()) {
   const writes = new Map();
@@ -114,7 +192,7 @@ export function plan(tools, { dir, home, env, global: isGlobal }, plugin = loadP
     const tool = TOOLS[key];
     const where = isGlobal
       ? tool.global(home, env)
-      : { skills: path.join(dir, tool.project.skills), agents: path.join(dir, tool.project.agents) };
+      : Object.fromEntries(Object.entries(tool.project).map(([part, rel]) => [part, path.join(dir, rel)]));
     for (const skill of plugin.skills) {
       const root = path.join(where.skills, skill.name);
       const manifest = path.join(root, "SKILL.md");
@@ -136,7 +214,12 @@ export function plan(tools, { dir, home, env, global: isGlobal }, plugin = loadP
         writes.set(target, text);
       }
     }
-    for (const agent of plugin.agents) {
+    for (const command of where.commands ? plugin.commands : []) {
+      const target = path.join(where.commands, command.file);
+      if (isForeign(target)) conflicts.add(target);
+      else writes.set(target, command.text);
+    }
+    for (const agent of where.agents ? plugin.agents : []) {
       const target = path.join(where.agents, tool.agentFile(agent.name));
       if (isForeign(target)) conflicts.add(target);
       else writes.set(target, agentText(key, agent));
@@ -155,6 +238,9 @@ export function main(argv, { cwd = process.cwd(), home = os.homedir(), env = pro
         global: { type: "boolean", default: false },
         dir: { type: "string" },
         "dry-run": { type: "boolean", default: false },
+        list: { type: "boolean", default: false },
+        only: { type: "string" },
+        hooks: { type: "boolean", default: false },
         help: { type: "boolean", default: false },
       },
     });
@@ -176,15 +262,43 @@ export function main(argv, { cwd = process.cwd(), home = os.homedir(), env = pro
     log("Use --global or --dir, not both.");
     return 2;
   }
-  const tools =
-    !positionals.length || positionals.includes("all") ? Object.keys(TOOLS) : [...new Set(positionals)];
+  let tools = positionals.length ? [...new Set(positionals)] : DEFAULT_TOOLS;
+  if (positionals.includes("all")) tools = Object.keys(TOOLS);
   const dir = path.resolve(cwd, values.dir ?? ".");
   if (!values.global && !(fs.existsSync(dir) && fs.statSync(dir).isDirectory())) {
     log(`${dir} is not a folder.`);
     return 2;
   }
 
-  const result = plan(tools, { dir, home, env, global: values.global });
+  const plugin = loadPlugin();
+  if (values.list) {
+    for (const skill of plugin.skills) log(skill.name);
+    for (const agent of plugin.agents) log(`${agent.name} (agent)`);
+    return 0;
+  }
+  if (values.only !== undefined) {
+    const wanted = values.only.split(",").map((n) => n.trim()).filter(Boolean)
+      .map((n) => (n.startsWith("sdlc-") ? n : `sdlc-${n}`));
+    const missing = wanted.filter((n) => !plugin.skills.some((s) => s.name === n));
+    if (!wanted.length || missing.length) {
+      log(`Unknown skill: ${missing.join(", ") || values.only}. Run with --list to see them.`);
+      return 2;
+    }
+    plugin.skills = plugin.skills.filter((s) => wanted.includes(s.name));
+    plugin.agents = [];
+    plugin.commands = [];
+  }
+  if (values.hooks && values.global) {
+    log("--hooks works per project; leave out --global.");
+    return 2;
+  }
+
+  const result = plan(tools, { dir, home, env, global: values.global }, plugin);
+  const hooks = values.hooks ? planHooks(dir) : null;
+  if (hooks) {
+    for (const [target, text] of hooks.writes) result.writes.set(target, text);
+    result.conflicts.push(...hooks.conflicts);
+  }
   if (result.conflicts.length) {
     log("Nothing was installed. These exist and were not created by sdlc-factory; move them first:");
     for (const item of result.conflicts) log(`  ${item}`);
@@ -207,7 +321,10 @@ export function main(argv, { cwd = process.cwd(), home = os.homedir(), env = pro
   if (tools.length > 1) {
     log("\nSome tools read each other's folders and may list an item twice. Name only the tools you use to avoid that.");
   }
+  if (hooks?.manual) log(`\nYour .claude/settings.json was left as it is. Add this to it:\n${hooks.manual}`);
   if (!values.global) log("\nCommit the new files to share them with your team, and add .sdlc/ to .gitignore.");
-  log('\nTry: "run the discovery workflow on this repository"');
+  if (plugin.skills.some((s) => s.name === "sdlc-discovery-workflow")) {
+    log('\nTry: "run the discovery workflow on this repository"');
+  }
   return 0;
 }

@@ -1,0 +1,5 @@
+- Console errors and warnings.
+- Requests: status, size, timing, blocked by CORS.
+- DOM and computed style of the broken element.
+- Accessibility tree: names and roles.
+- Performance trace for load complaints.

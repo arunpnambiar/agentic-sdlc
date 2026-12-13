@@ -1,0 +1,12 @@
+{
+  "skill": "observability",
+  "positive": [
+    "add structured logging, metrics and tracing",
+    "instrument this service with OpenTelemetry",
+    "create alerts and dashboards for the endpoint"
+  ],
+  "negative": [
+    "plan the tasks",
+    "audit accessibility"
+  ]
+}

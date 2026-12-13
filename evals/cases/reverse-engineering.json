@@ -1,0 +1,12 @@
+{
+  "skill": "reverse-engineering",
+  "positive": [
+    "reverse engineer this repository",
+    "map the codebase, data model and business rules",
+    "help me understand this legacy application"
+  ],
+  "negative": [
+    "build the new feature",
+    "give a go or no-go for release"
+  ]
+}

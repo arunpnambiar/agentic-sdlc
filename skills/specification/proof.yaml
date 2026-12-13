@@ -1,0 +1,36 @@
+checks:
+  - id: claims-match-git
+    check: "files_changed equals the files actually modified."
+    type: claims_match_writes
+    cause: "Steps: report exactly what changed"
+  - id: docs-only
+    check: "Only Markdown files were written."
+    type: diff_only
+    paths: "\\.(md|mdx)$"
+    cause: "Purpose: this skill writes documents"
+  - id: links-resolve
+    check: "Relative links point at existing files."
+    type: markdown_links_resolve
+    cause: "Definition of done"
+  - id: no-secrets
+    check: "Output and added lines contain no secret-shaped strings."
+    type: no_secrets
+    cause: "Guardrails: never write secrets"
+  - id: handoffs
+    check: "Every requested handoff is allow-listed in skill.yaml."
+    type: handoffs_allowed
+    cause: "Decisions: hand off wider work"
+  - id: criteria-ids
+    check: "The spec numbers its acceptance criteria."
+    type: files_contain
+    paths: "(^|/)SPEC[^/]*\\.md$"
+    pattern: "AC\\d+"
+    cause: "Steps 4"
+  - id: boundaries
+    check: "The spec states what must never happen."
+    type: files_contain
+    paths: "(^|/)SPEC[^/]*\\.md$"
+    pattern: "(?i)never"
+    cause: "Steps 5"
+unverifiable:
+  - "Whether the criteria describe what the user wants."

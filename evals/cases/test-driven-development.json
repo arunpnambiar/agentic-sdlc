@@ -1,0 +1,12 @@
+{
+  "skill": "test-driven-development",
+  "positive": [
+    "write a failing test for this bug before fixing it",
+    "implement this with red green refactor",
+    "add unit tests first for the new logic"
+  ],
+  "negative": [
+    "update the architecture diagram",
+    "plan the rollout to production"
+  ]
+}

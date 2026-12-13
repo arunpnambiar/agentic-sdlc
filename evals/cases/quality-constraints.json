@@ -1,0 +1,12 @@
+{
+  "skill": "quality-constraints",
+  "positive": [
+    "set a quality bar with thresholds for this repo",
+    "the agent keeps skipping tests to get green, enforce standards",
+    "write CONSTRAINTS.md and guard it"
+  ],
+  "negative": [
+    "implement the export button",
+    "investigate the production error"
+  ]
+}

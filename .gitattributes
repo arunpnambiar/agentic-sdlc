@@ -2,3 +2,5 @@
 plugins/** text eol=lf
 .claude-plugin/** text eol=lf
 *.mjs text eol=lf
+skills/** text eol=lf
+evals/** text eol=lf

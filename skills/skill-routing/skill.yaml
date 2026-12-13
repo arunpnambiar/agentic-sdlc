@@ -1,0 +1,19 @@
+id: skill-routing
+name: "Skill Routing"
+version: 1.0.0
+description: "Choose the smallest set of skills or the workflow that fits a request, in the right order, and say why."
+tier: worker
+writes_code: false
+allowed_tools:
+  - "workspace:list_files"
+  - "workspace:read_file"
+  - "workspace:search_text"
+  - "context7:*"
+  - "github-read:get_file_contents"
+  - "github-read:search_code"
+required_servers: []
+handoffs:
+  - { to: requirements-interview, when: "the request is too vague to route" }
+  - { to: specification, when: "the work needs a written spec first" }
+verification: [schema, evidence_exists]
+budget: { max_turns: 50, max_tool_calls: 160, max_refinements: 0, max_output_repairs: 2 }

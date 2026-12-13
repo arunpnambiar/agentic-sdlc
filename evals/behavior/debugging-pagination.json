@@ -1,0 +1,14 @@
+{
+  "skill": "debugging",
+  "prompt": "Page 1 of the list is missing its first item. Find out why and fix it.",
+  "files": {
+    "package.json": "{ \"type\": \"module\", \"scripts\": { \"test\": \"node --test\" } }\n",
+    "page.js": "export const page = (items, number, size) => items.slice(number * size, number * size + size);\n"
+  },
+  "checks": [
+    {
+      "name": "first page starts at the first item",
+      "script": "import(\"./page.js\").then(m => process.exit(m.page([1,2,3,4], 1, 2)[0] === 1 ? 0 : 1))"
+    }
+  ]
+}

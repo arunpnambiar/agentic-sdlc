@@ -7,7 +7,8 @@ Contributions are welcome, especially: new convention packs (`conventions/*.yaml
 uv pip install -e ".[anthropic,dev]"
 pytest && ruff format --check . && ruff check src tests && mypy
 sdlc-factory validate
-npm ci && npm test        # installer tests
+npm ci && npm test        # installer, hook and eval tests
+npm run lint:skills && npm run evals
 npm run plugin            # after changing skills/ or TEMPLATES; commit the result
 ```
 

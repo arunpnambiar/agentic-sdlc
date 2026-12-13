@@ -1,0 +1,3 @@
+- Backend: N+1 queries, missing index, no pooling, unbounded lists, serial calls that could be parallel.
+- Frontend: large bundle, unsized images, render-blocking assets, long tasks.
+- Both: missing timeouts, repeated work per request.

@@ -1,0 +1,12 @@
+{
+  "skill": "documentation",
+  "positive": [
+    "write the README and onboarding docs for this repository",
+    "document the architecture of this codebase",
+    "refresh the developer guide"
+  ],
+  "negative": [
+    "add a database column",
+    "is this ready to ship"
+  ]
+}

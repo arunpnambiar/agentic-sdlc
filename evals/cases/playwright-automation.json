@@ -1,0 +1,12 @@
+{
+  "skill": "playwright-automation",
+  "positive": [
+    "generate Playwright end to end tests",
+    "automate the checkout journey in the browser with tests",
+    "write API test automation with Playwright"
+  ],
+  "negative": [
+    "design the REST contract",
+    "harden authentication"
+  ]
+}

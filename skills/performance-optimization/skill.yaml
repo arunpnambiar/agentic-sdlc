@@ -1,0 +1,17 @@
+id: performance-optimization
+name: "Performance Optimization"
+version: 1.0.0
+description: "Measure, find the bottleneck, change one thing and measure again against a budget. Improves Core Web Vitals, page load, latency and memory use."
+tier: worker
+writes_code: true
+allowed_tools:
+  - "workspace:*"
+  - "context7:*"
+  - "github-read:get_file_contents"
+  - "github-read:search_code"
+required_servers: []
+handoffs:
+  - { to: performance-analysis, when: "the hotspot is not yet located" }
+  - { to: observability, when: "the measurement is missing" }
+verification: [schema, grounding, convention_gates]
+budget: { max_turns: 50, max_tool_calls: 160, max_refinements: 2, max_output_repairs: 2 }

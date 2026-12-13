@@ -75,6 +75,23 @@ TEMPLATES: dict[str, list[StepSpec]] = {
         ("review", "clean-design-review", "Review", ["implement"]),
         ("ship", "devsecops", "Scan and open PR", ["review"]),
     ],
+    "specify": [
+        ("interview", "requirements-interview", "Agree the goal, constraints and success test", []),
+        ("spec", "specification", "Write acceptance criteria and boundaries", ["interview"]),
+        ("plan", "task-planning", "Break the spec into verifiable tasks", ["spec"]),
+    ],
+    "launch": [
+        ("review", "code-review", "Five-axis review of the release change", []),
+        ("security", "security-audit", "Threat model and weaknesses of the change", []),
+        ("tests", "test-strategy", "Untested risks in the change", []),
+        ("speed", "performance-analysis", "Likely performance risks in the change", []),
+        (
+            "decide",
+            "shipping-launch",
+            "Go or no-go with rollout and rollback",
+            ["review", "security", "tests", "speed"],
+        ),
+    ],
 }
 TEMPLATES["migration"] = TEMPLATES["refactor"]
 

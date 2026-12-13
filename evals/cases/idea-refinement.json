@@ -1,0 +1,12 @@
+{
+  "skill": "idea-refinement",
+  "positive": [
+    "I have a rough idea for a product, help me shape it",
+    "brainstorm options and refine this concept",
+    "turn this vague idea into a concrete proposal"
+  ],
+  "negative": [
+    "fix the failing build",
+    "document the existing API"
+  ]
+}

@@ -1,0 +1,16 @@
+id: security-hardening
+name: "Security Hardening"
+version: 1.0.0
+description: "Fix security weaknesses and add safe defaults for input, authentication, secrets and data. Protects forms, APIs and data against injection, broken access control and leaked secrets."
+tier: worker
+writes_code: true
+allowed_tools:
+  - "workspace:*"
+  - "context7:*"
+  - "github-read:get_file_contents"
+  - "github-read:search_code"
+required_servers: []
+handoffs:
+  - { to: security-audit, when: "a wider review is needed" }
+verification: [schema, grounding, convention_gates]
+budget: { max_turns: 50, max_tool_calls: 160, max_refinements: 2, max_output_repairs: 2 }

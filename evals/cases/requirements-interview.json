@@ -1,0 +1,12 @@
+{
+  "skill": "requirements-interview",
+  "positive": [
+    "interview me about this feature before building",
+    "grill me on the requirements, the ask is underspecified",
+    "ask me questions until you understand what I want"
+  ],
+  "negative": [
+    "review this pull request",
+    "why is this endpoint slow"
+  ]
+}

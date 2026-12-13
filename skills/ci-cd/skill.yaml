@@ -1,0 +1,17 @@
+id: ci-cd
+name: "CI/CD and Automation"
+version: 1.0.0
+description: "Build or change a pipeline with fast checks first, least privilege, repeatable builds and safe rollout. Covers continuous integration and delivery, deployment workflows, flaky pipeline jobs and release automation."
+tier: worker
+writes_code: true
+allowed_tools:
+  - "workspace:*"
+  - "context7:*"
+  - "github-read:get_file_contents"
+  - "github-read:search_code"
+required_servers: []
+handoffs:
+  - { to: devsecops, when: "security scans need adding" }
+  - { to: shipping-launch, when: "a release is being planned" }
+verification: [schema, grounding, convention_gates]
+budget: { max_turns: 50, max_tool_calls: 160, max_refinements: 2, max_output_repairs: 2 }

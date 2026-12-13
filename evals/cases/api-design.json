@@ -1,0 +1,12 @@
+{
+  "skill": "api-design",
+  "positive": [
+    "design the API contract and error semantics",
+    "add a new endpoint without breaking clients",
+    "define the module boundary and interface"
+  ],
+  "negative": [
+    "the page layout breaks on mobile",
+    "set up the deployment pipeline"
+  ]
+}

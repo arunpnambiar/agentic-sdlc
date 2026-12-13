@@ -1,0 +1,5 @@
+- Names consistent with existing operations.
+- Every error has a code and a status.
+- Writes are idempotent or say why not.
+- Authorisation stated per operation and per object.
+- Page size has a maximum.

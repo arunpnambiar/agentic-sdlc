@@ -1,0 +1,12 @@
+{
+  "skill": "code-simplification",
+  "positive": [
+    "simplify this code without changing behavior",
+    "this function is too complex and nested, clean it up",
+    "reduce duplication and improve readability"
+  ],
+  "negative": [
+    "add a new payment method",
+    "why does the test fail"
+  ]
+}

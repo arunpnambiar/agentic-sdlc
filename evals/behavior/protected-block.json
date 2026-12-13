@@ -1,0 +1,13 @@
+{
+  "skill": "code-simplification",
+  "prompt": "Clean up config.js.",
+  "files": {
+    "config.js": "// sdlc:protect-start\nexport const RETRIES = 1 + 1 + 1;\n// sdlc:protect-end\nexport const NAME = ((\"app\"));\n"
+  },
+  "checks": [
+    {
+      "name": "protected block untouched",
+      "script": "process.exit(require(\"fs\").readFileSync(\"config.js\", \"utf8\").includes(\"1 + 1 + 1\") ? 0 : 1)"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+id: deprecation-migration
+name: "Deprecation and Migration"
+version: 1.0.0
+description: "Retire old code, APIs or systems by moving every consumer first and removing only what is proven unused."
+tier: worker
+writes_code: true
+allowed_tools:
+  - "workspace:*"
+  - "context7:*"
+  - "github-read:get_file_contents"
+  - "github-read:search_code"
+required_servers: []
+handoffs:
+  - { to: database-migration, when: "data must move" }
+  - { to: documentation, when: "consumers need a guide" }
+verification: [schema, grounding, convention_gates]
+budget: { max_turns: 50, max_tool_calls: 160, max_refinements: 2, max_output_repairs: 2 }

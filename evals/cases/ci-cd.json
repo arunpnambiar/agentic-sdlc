@@ -1,0 +1,12 @@
+{
+  "skill": "ci-cd",
+  "positive": [
+    "set up a CI pipeline with quality gates",
+    "the deployment workflow is flaky, fix the automation",
+    "add continuous integration and delivery"
+  ],
+  "negative": [
+    "write unit tests for this function",
+    "refine my rough idea"
+  ]
+}

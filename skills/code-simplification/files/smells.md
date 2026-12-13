@@ -1,0 +1,4 @@
+- Nesting deeper than three: return early.
+- Flag arguments: split the function.
+- Comments restating code: delete them; keep the why.
+- Wrappers that only forward: inline them.

@@ -1,0 +1,12 @@
+{
+  "skill": "resilience",
+  "positive": [
+    "add timeouts, retries and circuit breakers",
+    "what happens when the payment provider is down, make it resilient",
+    "add idempotency and fallback to outbound calls"
+  ],
+  "negative": [
+    "improve the README",
+    "brainstorm product options"
+  ]
+}

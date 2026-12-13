@@ -39,6 +39,16 @@ Only documentation files changed, relative links resolve, and each document carr
 ## Edge cases
 - Secrets in config files: name the variable, never the value.
 
+## Excuses to refuse
+| Excuse | Why it is wrong |
+| --- | --- |
+| "Describe how it should work" | Readers will trust it as how it does work. |
+| "Copy the old README forward" | Stale commands waste a new joiner's first day. |
+
+## Red flags
+- Statements with no file behind them.
+- Setup steps nobody can run.
+
 ## Toolbox
 - [files/readme-outline.md](files/readme-outline.md)
 

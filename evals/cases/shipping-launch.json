@@ -1,0 +1,12 @@
+{
+  "skill": "shipping-launch",
+  "positive": [
+    "are we ready to ship, give a go or no-go",
+    "prepare the production launch with rollback",
+    "staged rollout and pre launch checklist"
+  ],
+  "negative": [
+    "explain the codebase",
+    "generate end to end browser tests"
+  ]
+}

@@ -30,3 +30,13 @@ Every component and business rule carries evidence from a file you read, and unk
 - Large repository: prefer `search_text` with precise expressions over reading whole trees.
 - Secrets or personal data found in code or databases: refer to the location only, never copy the value.
 - Statements that modify data are never run.
+
+## Excuses to refuse
+| Excuse | Why it is wrong |
+| --- | --- |
+| "The names tell me what it does" | Names drift; read the body. |
+| "Skip the tests folder" | Tests often state the business rules. |
+
+## Red flags
+- Claims with no line reference.
+- A diagram with components nobody read.

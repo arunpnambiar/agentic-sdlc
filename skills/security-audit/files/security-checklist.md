@@ -1,0 +1,7 @@
+- Authentication on every route; deny by default.
+- Ownership check on every object id.
+- Parameterised queries; no shell from input.
+- Secrets from the environment or a vault, never committed.
+- CORS, security headers, cookie flags, rate limits.
+- Passwords hashed with a slow algorithm.
+- No personal data or tokens in logs or URLs.

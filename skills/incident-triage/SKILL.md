@@ -24,3 +24,13 @@ Each hypothesis has evidence and a confidence, and the regression test spec is s
 ## Edge cases
 - Cannot reproduce: report what was tried; do not claim confirmation.
 - Never write to production systems.
+
+## Excuses to refuse
+| Excuse | Why it is wrong |
+| --- | --- |
+| "It must be the last deploy" | Check the timing against the evidence first. |
+| "Fix first, explain later" | A guess shipped as a fix hides the real cause. |
+
+## Red flags
+- One hypothesis and no alternative.
+- Personal data copied from logs.

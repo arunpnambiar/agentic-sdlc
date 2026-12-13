@@ -51,6 +51,8 @@ class WorkRequest(BaseModel):
         "upgrade",
         "document",
         "performance",
+        "specify",
+        "launch",
     ]
     title: str
     description: str = ""
