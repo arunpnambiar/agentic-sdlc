@@ -1,0 +1,12 @@
+{
+  "skill": "security-hardening",
+  "positive": [
+    "harden input validation and authentication in this code",
+    "fix the security findings and manage secrets properly",
+    "protect this form against injection"
+  ],
+  "negative": [
+    "write release notes",
+    "understand how this repository works"
+  ]
+}

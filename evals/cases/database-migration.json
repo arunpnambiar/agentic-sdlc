@@ -1,0 +1,12 @@
+{
+  "skill": "database-migration",
+  "positive": [
+    "add a column and backfill without downtime",
+    "plan a safe database schema migration",
+    "move data to the new table with rollback"
+  ],
+  "negative": [
+    "style the settings page",
+    "interview me about requirements"
+  ]
+}

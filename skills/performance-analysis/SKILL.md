@@ -24,3 +24,13 @@ Each hotspot has resolvable evidence, a suggestion and a way to measure it.
 
 ## Edge cases
 - Nothing found: say what was searched.
+
+## Excuses to refuse
+| Excuse | Why it is wrong |
+| --- | --- |
+| "This loop looks slow" | Say how to measure it before calling it a hotspot. |
+| "Add a cache" | Invalidation is the hard part and needs a plan. |
+
+## Red flags
+- Claims of speed with no measurement.
+- Ignoring data size.

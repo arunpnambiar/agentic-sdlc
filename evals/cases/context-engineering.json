@@ -1,0 +1,12 @@
+{
+  "skill": "context-engineering",
+  "positive": [
+    "set up AGENTS.md rules so the agent follows our conventions",
+    "the agent output quality dropped, fix its context",
+    "context engineering for this repository"
+  ],
+  "negative": [
+    "design a REST endpoint for refunds",
+    "simplify this nested loop"
+  ]
+}

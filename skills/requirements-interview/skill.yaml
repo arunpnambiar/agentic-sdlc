@@ -1,0 +1,17 @@
+id: requirements-interview
+name: "Requirements Interview"
+version: 1.0.0
+description: "Interview the user one question at a time until the real goal, constraints and success test are agreed, then record them."
+tier: worker
+writes_code: true
+allowed_tools:
+  - "workspace:*"
+  - "context7:*"
+  - "github-read:get_file_contents"
+  - "github-read:search_code"
+required_servers: []
+handoffs:
+  - { to: idea-refinement, when: "the goal itself is still open" }
+  - { to: specification, when: "requirements are agreed" }
+verification: [schema, grounding, convention_gates]
+budget: { max_turns: 50, max_tool_calls: 160, max_refinements: 2, max_output_repairs: 2 }

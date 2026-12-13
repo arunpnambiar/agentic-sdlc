@@ -1,7 +1,7 @@
 id: code-generation
 name: Polyglot Code Generation & Figma-to-Code (Clean/OOP)
 version: 1.0.0
-description: Implement an approved design in the detected stack - backend and/or UI. UI mode translates Figma variables/components (via Figma MCP) into tokens and components. Enforces SOLID/clean architecture and ships unit tests; output is verified by build/lint/test gates and refined on failure.
+description: "Implement an approved design in the detected stack - backend and/or UI. UI mode translates Figma variables/components (via Figma MCP) into tokens and components. Enforces SOLID/clean architecture and ships unit tests; output is verified by build/lint/test gates and refined on failure. Generates code for a designed service, component or fix."
 tier: worker
 writes_code: true
 allowed_tools:

@@ -1,0 +1,18 @@
+id: accessibility
+name: "Accessibility"
+version: 1.0.0
+description: "Audit an interface against WCAG 2.2 AA and fix what is found, ranked by impact on real users. Covers a11y checks, keyboard navigation, screen reader labels, focus and contrast."
+tier: worker
+writes_code: true
+allowed_tools:
+  - "workspace:*"
+  - "context7:*"
+  - "github-read:get_file_contents"
+  - "github-read:search_code"
+  - "playwright:browser_snapshot"
+required_servers: []
+handoffs:
+  - { to: frontend-engineering, when: "components need redesign" }
+  - { to: playwright-automation, when: "journeys need regression tests" }
+verification: [schema, grounding, convention_gates]
+budget: { max_turns: 50, max_tool_calls: 160, max_refinements: 2, max_output_repairs: 2 }

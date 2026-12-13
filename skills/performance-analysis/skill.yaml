@@ -1,7 +1,7 @@
 id: performance-analysis
 name: Performance Analysis
 version: 1.0.0
-description: Statically locate likely performance hotspots (N+1 queries, unbounded work, blocking calls, missing indexes or caching) with file and line evidence, and say how to measure each one.
+description: "Statically locate likely performance hotspots (N+1 queries, unbounded work, blocking calls, missing indexes or caching) with file and line evidence, and say how to measure each one. Answers why an application, request or query is slow."
 tier: worker
 writes_code: false
 allowed_tools:

@@ -39,6 +39,16 @@ Each dependency has a timeout and a tested policy, and the error taxonomy matche
 ## Edge cases
 - Calls with side effects and unknown outcome: require an idempotency key before any retry.
 
+## Excuses to refuse
+| Excuse | Why it is wrong |
+| --- | --- |
+| "Just retry" | Retrying a non-idempotent call duplicates its effect. |
+| "The default timeout is fine" | Many clients wait forever by default. |
+
+## Red flags
+- Retries stacked in several layers.
+- A fallback that hides failure.
+
 ## Toolbox
 - [files/policy-template.md](files/policy-template.md)
 

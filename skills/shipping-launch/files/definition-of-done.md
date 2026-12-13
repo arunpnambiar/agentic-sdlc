@@ -1,0 +1,5 @@
+- Tests, lint, types and build pass on the released commit.
+- Behaviour change documented.
+- No new secrets; dependencies reviewed.
+- Logs and metrics exist for the new path.
+- Rollback written.

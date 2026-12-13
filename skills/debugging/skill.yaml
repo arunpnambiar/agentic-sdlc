@@ -1,0 +1,17 @@
+id: debugging
+name: "Debugging and Recovery"
+version: 1.0.0
+description: "Reproduce, localise, reduce, fix the root cause and leave a guard against the failure returning. Use it when a test or build is failing or broke after a change."
+tier: worker
+writes_code: true
+allowed_tools:
+  - "workspace:*"
+  - "context7:*"
+  - "github-read:get_file_contents"
+  - "github-read:search_code"
+required_servers: []
+handoffs:
+  - { to: incident-triage, when: "production evidence is needed" }
+  - { to: adversarial-review, when: "the fix is risky" }
+verification: [schema, grounding, convention_gates]
+budget: { max_turns: 50, max_tool_calls: 160, max_refinements: 2, max_output_repairs: 2 }

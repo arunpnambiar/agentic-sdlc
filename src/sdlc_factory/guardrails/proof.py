@@ -356,6 +356,8 @@ LEDGER_CHECKS = frozenset(
 def run_proof(proof: Proof, ctx: ProofContext) -> ProofReport:
     results: list[CheckResult] = []
     for check in proof.checks:
+        status: Status
+        evidence: str
         if not _applies(check.when, ctx):
             status, evidence = "n/a", "condition not met"
         elif not ctx.has_ledger and check.type in LEDGER_CHECKS:

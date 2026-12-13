@@ -1,0 +1,25 @@
+id: browser-debugging
+name: "Browser Debugging"
+version: 1.0.0
+description: "Investigate a running web page using DOM, console, network and performance data from a browser tool."
+tier: worker
+writes_code: false
+allowed_tools:
+  - "workspace:list_files"
+  - "workspace:read_file"
+  - "workspace:search_text"
+  - "context7:*"
+  - "github-read:get_file_contents"
+  - "github-read:search_code"
+  - "chrome-devtools:list_*"
+  - "chrome-devtools:get_*"
+  - "chrome-devtools:take_*"
+  - "playwright:browser_snapshot"
+  - "playwright:browser_console_messages"
+  - "playwright:browser_network_requests"
+required_servers: []
+handoffs:
+  - { to: debugging, when: "the fault is in code that can be reproduced" }
+  - { to: performance-optimization, when: "a speed problem is measured" }
+verification: [schema, evidence_exists]
+budget: { max_turns: 50, max_tool_calls: 160, max_refinements: 0, max_output_repairs: 2 }

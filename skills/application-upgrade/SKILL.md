@@ -28,3 +28,13 @@ Each applied version is in its manifest and traced to fetched docs, and the stac
 - Lockfiles cannot be regenerated here (no package manager tool): say which command the user must run.
 - Gates run against the packages already installed, so a passing gate does not prove the new versions work: say so.
 - Abandoned or end-of-life packages: propose a replacement under `deferred`; do not swap it silently.
+
+## Excuses to refuse
+| Excuse | Why it is wrong |
+| --- | --- |
+| "Jump straight to the latest version" | Several breaking changes at once cannot be told apart. |
+| "Pin the failing test off for now" | The test is telling you what the upgrade broke. |
+
+## Red flags
+- Many major versions bumped in one commit.
+- A target version that no tool result shows.

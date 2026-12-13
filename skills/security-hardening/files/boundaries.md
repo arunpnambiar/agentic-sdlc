@@ -1,0 +1,3 @@
+- Always: validate, parameterise, encode output, hash passwords, set timeouts.
+- Ask first: new auth flow, new stored personal data, permission or CORS change.
+- Never: commit secrets, log tokens, trust client-side checks, turn off verification.

@@ -1,8 +1,7 @@
 id: clean-design-review
 name: OOP & Clean Design Review
 version: 1.0.0
-description: Review the change set against SOLID, clean/hexagonal architecture and language idioms; apply safe,
-  behaviour-preserving refactors directly and post the remaining findings as PR review comments.
+description: "Review the change set against SOLID, clean/hexagonal architecture and language idioms; apply safe, behaviour-preserving refactors directly and post the remaining findings as PR review comments. Finds god classes, tight coupling, SOLID violations and broken dependency direction."
 tier: worker
 writes_code: true
 allowed_tools:

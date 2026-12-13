@@ -29,3 +29,13 @@ Every targeted AC id appears in a test title, and the repository's gates pass.
 ## Edge cases
 - App not running or unreachable: write what can be grounded from code and list the rest in `open_questions`.
 - Never use production URLs or real personal data.
+
+## Excuses to refuse
+| Excuse | Why it is wrong |
+| --- | --- |
+| "Add a fixed wait" | It is slow when it passes and still flaky when it fails. |
+| "Use the CSS class selector" | Styling changes will break the test. |
+
+## Red flags
+- Tests that depend on each other's order.
+- Assertions loosened to get green.

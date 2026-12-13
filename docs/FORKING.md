@@ -24,7 +24,7 @@ npx -y --allow-git=root github:arunpnambiar/agentic-sdlc [copilot] [claude] [cod
 
 Keep `--allow-git=root`: npm 12 refuses to fetch packages from git without it (error `EALLOWGIT`).
 
-With no tool named it installs for all four. The [README](../README.md#use-it-in-your-application) shows how
+With no tool named it installs for these four ([more tools](TOOLS.md)). The [README](../README.md#use-it-in-your-application) shows how
 to select workflows and agents in each tool, and the plugin route for tools that have one. Commit the new
 files, add `.sdlc/` to `.gitignore`, then ask for the job.
 
@@ -131,6 +131,8 @@ The factory runs your project's build and test commands, so only point it at cod
 | `refactor` / `migration` | Design, implement, review, propose a PR | Yes | No |
 | `tests` | Plan tests and write Playwright automation | Yes | No |
 | `review` | Clean-design review | Yes | No |
+| `specify` | Interview, write the spec, plan tasks | Docs only | No |
+| `launch` | Review, security, test and speed reports, then go or no-go | Docs only | No |
 | `incident` | Triage an error, fix it, propose a PR (better with Sentry/Grafana) | Yes | No |
 
 `start` uses a fixed plan for each kind. To let the model plan the steps, write a request file

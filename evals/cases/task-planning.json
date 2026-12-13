@@ -1,0 +1,12 @@
+{
+  "skill": "task-planning",
+  "positive": [
+    "break this spec into tasks",
+    "plan the implementation with dependencies and checkpoints",
+    "decompose the work into small verifiable tasks"
+  ],
+  "negative": [
+    "the tests are failing after my merge",
+    "audit the page for accessibility"
+  ]
+}

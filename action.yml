@@ -34,7 +34,7 @@ inputs:
     required: false
     default: ""
   kind:
-    description: discovery, document, performance, bugfix, refactor, migration, review, tests, incident, feature or upgrade.
+    description: discovery, document, performance, bugfix, refactor, migration, review, tests, incident, feature, upgrade, specify or launch.
     required: false
     default: discovery
   title:

@@ -1,0 +1,17 @@
+id: idea-refinement
+name: "Idea Refinement"
+version: 1.0.0
+description: "Turn a rough idea into a concrete proposal by exploring distinct options, testing assumptions and choosing what to leave out."
+tier: worker
+writes_code: true
+allowed_tools:
+  - "workspace:*"
+  - "context7:*"
+  - "github-read:get_file_contents"
+  - "github-read:search_code"
+required_servers: []
+handoffs:
+  - { to: specification, when: "a direction is chosen" }
+  - { to: requirements-interview, when: "a key fact is missing" }
+verification: [schema, grounding, convention_gates]
+budget: { max_turns: 50, max_tool_calls: 160, max_refinements: 2, max_output_repairs: 2 }

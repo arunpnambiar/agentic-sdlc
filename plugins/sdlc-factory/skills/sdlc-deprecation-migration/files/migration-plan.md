@@ -1,0 +1,5 @@
+- Retiring / replacement:
+- Consumers and owners:
+- Evidence of use:
+- Phases, dates, rollback:
+- Removal condition:

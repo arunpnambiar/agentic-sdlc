@@ -1,0 +1,12 @@
+{
+  "skill": "incident-triage",
+  "positive": [
+    "triage this production error from Sentry",
+    "we have an alert, find what caused it",
+    "investigate this stack trace from prod"
+  ],
+  "negative": [
+    "write a spec for the feature",
+    "simplify this code"
+  ]
+}

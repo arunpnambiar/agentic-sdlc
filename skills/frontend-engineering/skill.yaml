@@ -1,0 +1,18 @@
+id: frontend-engineering
+name: "Frontend Engineering"
+version: 1.0.0
+description: "Build accessible, responsive UI with sound component boundaries, state handling and every screen state covered. Covers design system usage, components, screens, styling, forms and client state."
+tier: worker
+writes_code: true
+allowed_tools:
+  - "workspace:*"
+  - "context7:*"
+  - "github-read:get_file_contents"
+  - "github-read:search_code"
+required_servers: []
+handoffs:
+  - { to: accessibility, when: "a full audit is needed" }
+  - { to: browser-debugging, when: "behaviour differs in the browser" }
+  - { to: playwright-automation, when: "journeys need tests" }
+verification: [schema, grounding, convention_gates]
+budget: { max_turns: 50, max_tool_calls: 160, max_refinements: 2, max_output_repairs: 2 }

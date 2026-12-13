@@ -1,0 +1,12 @@
+{
+  "skill": "deprecation-migration",
+  "positive": [
+    "deprecate the old API and migrate consumers",
+    "remove this legacy module safely",
+    "sunset the old system"
+  ],
+  "negative": [
+    "add a new chart to the dashboard",
+    "profile the memory leak"
+  ]
+}

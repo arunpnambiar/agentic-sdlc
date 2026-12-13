@@ -1,0 +1,12 @@
+{
+  "skill": "frontend-engineering",
+  "positive": [
+    "build a responsive UI component with loading and error states",
+    "frontend work on this page and its state management",
+    "improve the design system usage in this screen"
+  ],
+  "negative": [
+    "add a database column",
+    "triage the incident"
+  ]
+}

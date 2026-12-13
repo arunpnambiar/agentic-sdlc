@@ -1,0 +1,12 @@
+{
+  "skill": "devsecops",
+  "positive": [
+    "run a security scan and open the pull request",
+    "add dependency and secret scanning then prepare the PR",
+    "prepare this branch for a PR with scan results"
+  ],
+  "negative": [
+    "design the data model",
+    "shape my rough idea"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "skill": "system-architecture",
+  "positive": [
+    "propose the target architecture and write an ADR",
+    "should this be a separate microservice",
+    "design the high level system architecture"
+  ],
+  "negative": [
+    "fix this bug",
+    "tidy my git history"
+  ]
+}

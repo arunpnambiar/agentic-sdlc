@@ -1,0 +1,6 @@
+- Command that reproduces:
+- Expected / actual:
+- Last known good:
+- Hypotheses, and the check that kills each:
+- Root cause (path:line):
+- Guard added:

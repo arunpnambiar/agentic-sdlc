@@ -1,0 +1,12 @@
+{
+  "skill": "clean-design-review",
+  "positive": [
+    "review this design for SOLID violations",
+    "is the clean architecture dependency direction respected",
+    "find god classes and coupling problems in this change"
+  ],
+  "negative": [
+    "upgrade the framework version",
+    "set up the CI pipeline"
+  ]
+}

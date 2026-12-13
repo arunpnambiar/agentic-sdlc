@@ -1,0 +1,12 @@
+{
+  "skill": "test-strategy",
+  "positive": [
+    "write a risk based test plan",
+    "what edge cases are we not testing",
+    "derive test cases from the acceptance criteria"
+  ],
+  "negative": [
+    "reverse engineer the repo",
+    "deprecate the old API"
+  ]
+}

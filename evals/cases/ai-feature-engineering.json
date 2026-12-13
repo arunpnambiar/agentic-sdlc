@@ -1,0 +1,12 @@
+{
+  "skill": "ai-feature-engineering",
+  "positive": [
+    "add an LLM powered feature with evals",
+    "build retrieval augmented search with prompt injection defence",
+    "integrate a language model and control its cost"
+  ],
+  "negative": [
+    "upgrade the framework version",
+    "tidy the commit history"
+  ]
+}

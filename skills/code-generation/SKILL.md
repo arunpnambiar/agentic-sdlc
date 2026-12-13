@@ -31,3 +31,13 @@ The stack's gates pass, new logic has tests, and `files_changed` matches git.
 ## Edge cases
 - Ungroundable API: leave it out and record it in `open_questions`.
 - Empty repository: state the chosen layout in `design_decisions`.
+
+## Excuses to refuse
+| Excuse | Why it is wrong |
+| --- | --- |
+| "I know this API" | Versions differ; ground what the repository does not already use. |
+| "Rewrite the file, it is cleaner" | It buries the change and drops details. |
+
+## Red flags
+- New dependency with no stated reason.
+- Tests that cannot fail.

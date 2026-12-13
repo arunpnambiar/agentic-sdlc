@@ -1,0 +1,12 @@
+{
+  "skill": "code-generation",
+  "positive": [
+    "implement the approved design in this stack",
+    "turn this Figma frame into components",
+    "generate the code for the designed service"
+  ],
+  "negative": [
+    "why is production throwing errors",
+    "interview me about requirements"
+  ]
+}

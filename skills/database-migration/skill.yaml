@@ -1,0 +1,19 @@
+id: database-migration
+name: "Database Migration"
+version: 1.0.0
+description: "Change schemas and move data with expand and contract steps that keep the application running and reversible. Covers adding a column or index, backfills and schema changes without downtime."
+tier: worker
+writes_code: true
+allowed_tools:
+  - "workspace:*"
+  - "context7:*"
+  - "github-read:get_file_contents"
+  - "github-read:search_code"
+  - "postgres:*"
+  - "supabase:list_*"
+required_servers: []
+handoffs:
+  - { to: deprecation-migration, when: "old columns or tables are being retired" }
+  - { to: adversarial-review, when: "the step is irreversible" }
+verification: [schema, grounding, convention_gates]
+budget: { max_turns: 50, max_tool_calls: 160, max_refinements: 2, max_output_repairs: 2 }

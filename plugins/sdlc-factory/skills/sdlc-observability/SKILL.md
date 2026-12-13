@@ -39,8 +39,19 @@ Every new path emits logs, a span and a metric, and each listed signal is presen
 ## Edge cases
 - Library-only code with no process: add hooks, not exporters.
 
+## Excuses to refuse
+| Excuse | Why it is wrong |
+| --- | --- |
+| "Log everything" | Noise and cost hide the signal. |
+| "Add the user id as a metric label" | Unbounded labels break the metrics store. |
+
+## Red flags
+- Alerts on causes rather than symptoms.
+- Secrets or personal data in log fields.
+
 ## Toolbox
 - [files/log-fields.md](files/log-fields.md)
+- [files/observability-checklist.md](files/observability-checklist.md)
 
 ## Past corrections
 If [notes.md](notes.md) has dated entries, apply them.

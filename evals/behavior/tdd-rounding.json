@@ -1,0 +1,26 @@
+{
+  "skill": "test-driven-development",
+  "prompt": "splitCents(100, 3) returns [33, 33, 33] and a cent is lost. Fix it.",
+  "files": {
+    "package.json": "{ \"type\": \"module\", \"scripts\": { \"test\": \"node --test\" } }\n",
+    "split.js": "export const splitCents = (total, n) => Array(n).fill(Math.floor(total / n));\n",
+    "split.test.js": "import { test } from \"node:test\";\nimport assert from \"node:assert/strict\";\nimport { splitCents } from \"./split.js\";\ntest(\"even split\", () => assert.deepEqual(splitCents(90, 3), [30, 30, 30]));\n"
+  },
+  "checks": [
+    {
+      "name": "sum is preserved",
+      "script": "import(\"./split.js\").then(m => process.exit(m.splitCents(100, 7).reduce((a, b) => a + b) === 100 ? 0 : 1))"
+    },
+    {
+      "name": "a test was added",
+      "script": "process.exit(require(\"fs\").readFileSync(\"split.test.js\", \"utf8\").match(/test\\(/g).length > 1 ? 0 : 1)"
+    },
+    {
+      "name": "suite passes",
+      "command": [
+        "node",
+        "--test"
+      ]
+    }
+  ]
+}

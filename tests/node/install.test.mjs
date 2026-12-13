@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
 
-import { TOOLS, loadPlugin, main } from "../../install/install.mjs";
+import { DEFAULT_TOOLS, TOOLS, loadPlugin, main } from "../../install/install.mjs";
 import { parseTemplates, stale } from "../../scripts/build-plugin.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -65,7 +65,7 @@ test("one command installs every tool and can be re-run", (t) => {
   const dir = sandbox(t);
   assert.equal(install([], dir).code, 0);
   const first = files(dir);
-  assert.equal(install(["all"], dir).code, 0);
+  assert.equal(install([...DEFAULT_TOOLS], dir).code, 0);
   assert.deepEqual(files(dir), first);
   for (const expected of [
     ".github/skills/sdlc-feature-workflow/SKILL.md",
@@ -129,4 +129,46 @@ test("--dry-run and bad arguments write nothing", (t) => {
   assert.equal(install(["--nope"], dir).code, 2);
   assert.equal(install(["--global", "--dir", "."], dir).code, 2);
   assert.deepEqual(files(dir), []);
+});
+
+test("\"all\" reaches every tool, and tools without agents get skills only", (t) => {
+  const dir = sandbox(t);
+  assert.equal(install(["all"], dir).code, 0);
+  const all = files(dir);
+  for (const expected of [
+    ".cursor/agents/sdlc-lead.md",
+    ".gemini/skills/sdlc-debugging/SKILL.md",
+    ".gemini/commands/sdlc-ship.toml",
+    ".opencode/skills/sdlc-debugging/SKILL.md",
+    ".windsurf/skills/sdlc-debugging/SKILL.md",
+    ".kiro/skills/sdlc-debugging/SKILL.md",
+    ".commandcode/skills/sdlc-debugging/SKILL.md",
+  ]) {
+    assert.ok(all.includes(expected), expected);
+  }
+  assert.ok(!all.some((f) => f.startsWith(".windsurf/agents")));
+  assert.equal(install(["all"], dir).code, 0);
+});
+
+test("--only installs just the named skills, --list writes nothing", (t) => {
+  const dir = sandbox(t);
+  assert.match(install(["--list"], dir).output, /sdlc-code-review/);
+  assert.deepEqual(files(dir), []);
+  assert.equal(install(["claude", "--only", "debugging,sdlc-code-review"], dir).code, 0);
+  const hinted = install(["claude", "--only", "debugging"], sandbox(t));
+  assert.doesNotMatch(hinted.output, /discovery workflow/);
+  assert.deepEqual(fs.readdirSync(path.join(dir, ".claude/skills")).sort(), ["sdlc-code-review", "sdlc-debugging"]);
+  assert.equal(install(["claude", "--only", "nope"], dir).code, 2);
+});
+
+test("--hooks writes settings once and never edits existing ones", (t) => {
+  const dir = sandbox(t);
+  assert.equal(install(["claude", "--hooks"], dir).code, 0);
+  const settings = path.join(dir, ".claude/settings.json");
+  assert.match(fs.readFileSync(settings, "utf8"), /guard\.mjs/);
+  fs.writeFileSync(settings, "{}\n");
+  const again = install(["claude", "--hooks"], dir);
+  assert.equal(again.code, 0);
+  assert.match(again.output, /left as it is/);
+  assert.equal(fs.readFileSync(settings, "utf8"), "{}\n");
 });

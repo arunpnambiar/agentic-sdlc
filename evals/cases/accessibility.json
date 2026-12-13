@@ -1,0 +1,12 @@
+{
+  "skill": "accessibility",
+  "positive": [
+    "audit this page for accessibility WCAG violations",
+    "fix keyboard navigation and screen reader labels",
+    "a11y check before release"
+  ],
+  "negative": [
+    "tune the slow database query",
+    "create the CI workflow"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "skill": "git-workflow",
+  "positive": [
+    "split my work into atomic commits with good messages",
+    "create a branch and version the release",
+    "help with this merge conflict and git history"
+  ],
+  "negative": [
+    "build the login screen",
+    "model the threats"
+  ]
+}

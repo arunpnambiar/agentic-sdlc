@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sdlc-factory"
-version = "0.1.0"
+version = "0.2.0"
 description = "Agentic SDLC Orchestrator: multi-agent, MCP-native, stack-agnostic software delivery engine"
 readme = "README.md"
 requires-python = ">=3.12"

@@ -1,0 +1,12 @@
+{
+  "skill": "specification",
+  "positive": [
+    "write a spec before we code this feature",
+    "create a PRD with acceptance criteria",
+    "spec driven development for this new project"
+  ],
+  "negative": [
+    "refactor this function to be simpler",
+    "set up alerts for the service"
+  ]
+}

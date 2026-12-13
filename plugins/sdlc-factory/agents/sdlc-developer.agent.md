@@ -8,6 +8,14 @@ Implement only what was agreed, following the repository's existing patterns, wi
 Before you start, load the matching skill below and follow its steps and Proof. If you cannot load it, say so.
 
 - `sdlc-code-generation`: An approved design or a located defect needs to be implemented in the detected stack, backend or UI.
+- `sdlc-incremental-delivery`: A change touches more than one file, or a plan has several tasks to implement.
+- `sdlc-test-driven-development`: Logic is added or changed, or a bug is fixed.
+- `sdlc-debugging`: A test fails, a build breaks or behaviour differs from what is expected.
+- `sdlc-frontend-engineering`: A user-facing page, component or interaction is built or changed.
+- `sdlc-api-design`: A REST, GraphQL, event or module boundary is created or changed.
+- `sdlc-database-migration`: A table, index, constraint or stored data changes while the application is in use.
+- `sdlc-security-hardening`: Untrusted input, sign-in, stored data or an outside integration is being built, or audit findings need fixing.
+- `sdlc-ai-feature-engineering`: A feature calls a language model, does retrieval, or lets a model use tools.
 - `sdlc-observability`: New or changed services, endpoints or consumers need logs, metrics and traces.
 - `sdlc-resilience`: A change adds outbound calls, queues or persistence that need error handling and protection.
 

@@ -1,0 +1,16 @@
+id: quality-constraints
+name: "Quality Constraints"
+version: 1.0.0
+description: "Agree a measurable quality bar, write CONSTRAINTS.md, place each check by cost and detect attempts to weaken it."
+tier: worker
+writes_code: true
+allowed_tools:
+  - "workspace:*"
+  - "context7:*"
+  - "github-read:get_file_contents"
+  - "github-read:search_code"
+required_servers: []
+handoffs:
+  - { to: ci-cd, when: "checks must run in the pipeline" }
+verification: [schema, grounding, convention_gates]
+budget: { max_turns: 50, max_tool_calls: 160, max_refinements: 2, max_output_repairs: 2 }

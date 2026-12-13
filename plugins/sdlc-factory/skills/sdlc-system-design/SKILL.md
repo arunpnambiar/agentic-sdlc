@@ -42,6 +42,16 @@ No acceptance criterion is left without a design element, and every schema chang
 - No HTTP or messaging surface: use `api_spec.format: none`.
 - Breaking change unavoidable: say so and describe the versioning plan.
 
+## Excuses to refuse
+| Excuse | Why it is wrong |
+| --- | --- |
+| "Error handling is an implementation detail" | It decides the contract. |
+| "Design as we code" | Data model mistakes are the costliest to undo. |
+
+## Red flags
+- Acceptance criteria with no mapping.
+- Sequence diagrams with only the success path.
+
 ## Toolbox
 - [files/lld-template.md](files/lld-template.md)
 

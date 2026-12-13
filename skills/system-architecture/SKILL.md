@@ -28,3 +28,13 @@ Each quality attribute has a number, each significant decision has an ADR with a
 ## Edge cases
 - Missing requirements: state the assumption in `open_questions`.
 - Publishing needs human approval; a rejection means return the ADRs in the output.
+
+## Excuses to refuse
+| Excuse | Why it is wrong |
+| --- | --- |
+| "Use microservices to scale" | Name the load and the team that needs it. |
+| "The decision is obvious, skip the record" | The next person cannot see why. |
+
+## Red flags
+- One option presented.
+- No statement of what gets worse.

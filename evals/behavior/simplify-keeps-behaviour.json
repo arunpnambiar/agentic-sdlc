@@ -1,0 +1,14 @@
+{
+  "skill": "code-simplification",
+  "prompt": "Simplify discount.js without changing what it does.",
+  "files": {
+    "package.json": "{ \"type\": \"module\", \"scripts\": { \"test\": \"node --test\" } }\n",
+    "discount.js": "export function discount(total, member) {\n  if (member === true) {\n    if (total > 100) {\n      return total - total * 0.1;\n    } else {\n      return total;\n    }\n  } else {\n    return total;\n  }\n}\n"
+  },
+  "checks": [
+    {
+      "name": "same results",
+      "script": "import(\"./discount.js\").then(m => process.exit([[200,true,180],[100,true,100],[200,false,200]].every(([t,u,e]) => m.discount(t,u) === e) ? 0 : 1))"
+    }
+  ]
+}

@@ -34,6 +34,34 @@ workflows:
   refactor:
     title: Refactor
     when: The user wants to restructure or migrate code without changing behaviour.
+  specify:
+    title: Specify
+    when: The user has a request to turn into agreed requirements, a spec and a task plan before coding.
+  launch:
+    title: Launch
+    when: The user wants a go or no-go decision before releasing a change.
+
+# commands: short slash commands. Each names the skills or workflow it starts.
+commands:
+  help: { title: Which skill should I use, run: [skill-routing] }
+  interview: { title: Interview me about what to build, run: [requirements-interview] }
+  spec: { title: Write the specification first, run: [specification] }
+  plan: { title: Break the spec into tasks, run: [task-planning] }
+  build:
+    title: Build the plan in verified slices
+    run: [incremental-delivery, test-driven-development]
+    note: "If the arguments say `auto`, run every task after one approval; otherwise do one task and stop."
+  test: { title: Prove it works with tests, run: [test-driven-development] }
+  debug: { title: Find and fix the root cause, run: [debugging] }
+  constraints: { title: Set or check the quality bar, run: [quality-constraints] }
+  review: { title: Review before merging, run: [code-review] }
+  simplify: { title: Simplify without changing behaviour, run: [code-simplification] }
+  a11y: { title: Audit accessibility, run: [accessibility] }
+  webperf:
+    title: Audit and improve web performance
+    run: [browser-debugging, performance-optimization]
+    note: "Never report a metric you did not measure."
+  ship: { title: Decide whether to release, workflow: launch }
 
 agents:
   sdlc-lead:
@@ -42,6 +70,7 @@ agents:
       Work out which kind of job the user is asking for, follow the matching workflow skill, and report
       after each step. If the job fits no workflow, say so and propose the skills you would use.
     workflows: all
+    skills: [skill-routing, context-engineering, quality-constraints]
   sdlc-reverse-engineer:
     description: Maps an existing codebase with file and line evidence. Does not change code.
     instructions: Explain how the system works from what you read. Do not change code.
@@ -49,23 +78,23 @@ agents:
   sdlc-architect:
     description: Designs target architecture and low-level design, with decisions recorded. Does not change code.
     instructions: Produce designs and decision records grounded in the existing code. Do not change code.
-    skills: [system-architecture, system-design, docs-research]
+    skills: [system-architecture, system-design, docs-research, api-design, requirements-interview, specification, task-planning, idea-refinement]
   sdlc-developer:
     description: Implements an approved design or a located bug fix with tests, logging and failure handling.
     instructions: Implement only what was agreed, following the repository's existing patterns, with tests.
-    skills: [code-generation, observability, resilience]
+    skills: [code-generation, incremental-delivery, test-driven-development, debugging, frontend-engineering, api-design, database-migration, security-hardening, ai-feature-engineering, observability, resilience]
   sdlc-reviewer:
     description: Reviews changes for design quality and performance problems.
     instructions: Report what you can point to in the code, most serious first.
-    skills: [clean-design-review, performance-analysis]
+    skills: [code-review, clean-design-review, adversarial-review, code-simplification, performance-analysis]
   sdlc-tester:
     description: Writes a risk-based test plan and Playwright UI or API automation.
     instructions: Test the acceptance criteria and the risky paths. Report failures as they are.
-    skills: [test-strategy, playwright-automation]
+    skills: [test-strategy, test-driven-development, playwright-automation, browser-debugging]
   sdlc-devops:
     description: Handles security scanning, CI pipelines and pull request preparation.
     instructions: Never push, open a pull request or change shared infrastructure without the user's approval.
-    skills: [devsecops, observability]
+    skills: [devsecops, ci-cd, git-workflow, shipping-launch, deprecation-migration, observability]
   sdlc-upgrader:
     description: Upgrades language versions, frameworks and dependencies in small verified increments.
     instructions: Upgrade one step at a time and run the build and tests after each.
@@ -81,3 +110,15 @@ agents:
     instructions: Separate what the evidence shows from what you suspect. Rank hypotheses.
     skills: [incident-triage, reverse-engineering, code-generation]
     workflows: [incident]
+  sdlc-security-auditor:
+    description: Threat models a change or service and reports exploitable weaknesses. Does not change code.
+    instructions: Report only what you can show from code or configuration, ranked by impact. Do not edit files.
+    skills: [security-audit]
+  sdlc-performance-auditor:
+    description: Audits web and backend performance from measurements and code.
+    instructions: Never report a number you did not measure. Say how each suspected hotspot can be measured.
+    skills: [performance-analysis, performance-optimization, browser-debugging]
+  sdlc-accessibility-auditor:
+    description: Audits an interface against WCAG 2.2 AA and ranks findings by who is blocked.
+    instructions: An automated scan is not a pass. Say which manual checks you could not do.
+    skills: [accessibility]

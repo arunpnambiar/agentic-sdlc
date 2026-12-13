@@ -1,0 +1,5 @@
+- Permissions declared, read-only by default.
+- Third-party actions pinned to a version or commit.
+- Secrets not exposed to forks.
+- Artifact built once.
+- Rollback written and tried.

@@ -1,0 +1,17 @@
+id: shipping-launch
+name: "Shipping and Launch"
+version: 1.0.0
+description: "Decide go or no-go from evidence, with staged rollout, monitoring and a tested rollback."
+tier: worker
+writes_code: true
+allowed_tools:
+  - "workspace:*"
+  - "context7:*"
+  - "github-read:get_file_contents"
+  - "github-read:search_code"
+required_servers: []
+handoffs:
+  - { to: observability, when: "signals are missing" }
+  - { to: devsecops, when: "a pull request is needed" }
+verification: [schema, grounding, convention_gates]
+budget: { max_turns: 50, max_tool_calls: 160, max_refinements: 2, max_output_repairs: 2 }
