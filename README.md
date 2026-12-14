@@ -255,7 +255,14 @@ Longer jobs run as workflows, `/sdlc-<name>-workflow`: `discovery`, `feature`, `
 
 ## Agents
 
-13 personas: `sdlc-lead`, `sdlc-reverse-engineer`, `sdlc-architect`, `sdlc-developer`, `sdlc-reviewer`, `sdlc-tester`, `sdlc-devops`, `sdlc-upgrader`, `sdlc-documenter`, `sdlc-incident-responder`, `sdlc-security-auditor`, `sdlc-performance-auditor`, `sdlc-accessibility-auditor`. See [which to use](docs/AGENTS.md).
+43 agents, led by `sdlc-lead`:
+
+- **Roles:** `sdlc-reverse-engineer`, `sdlc-architect`, `sdlc-developer`, `sdlc-reviewer`, `sdlc-tester`, `sdlc-devops`, `sdlc-upgrader`, `sdlc-documenter`, `sdlc-incident-responder`, `sdlc-security-auditor`, `sdlc-performance-auditor`, `sdlc-accessibility-auditor`.
+- **Languages:** JavaScript, TypeScript, Python, Java, C#, C++, C, Rust, Go, PHP, Kotlin, HTML and CSS, Bash and PowerShell.
+- **Frameworks:** React, Next.js, Angular, Vue, Svelte, Node.js, FastAPI, Django, Flask, Spring Boot, ASP.NET, Laravel, WordPress.
+- **Data and design:** database, system design, API design, AI features.
+
+See [which to use](docs/AGENTS.md).
 
 ## Or let the factory drive the agents
 

@@ -55,10 +55,14 @@ test("every skill and agent is loadable by a coding tool", () => {
       assert.ok(skill.files.some((f) => f.rel.replaceAll("\\", "/") === link), `${skill.name}: broken link ${link}`);
     }
   }
+  const roles = new Set(agents.map((a) => a.name));
   for (const agent of agents) {
     assert.equal(frontmatter(agent.text).name, agent.name);
-    for (const [, ref] of agent.body.matchAll(/`(sdlc-[a-z0-9-]+)`/g)) assert.ok(names.has(ref), ref);
+    for (const [, ref] of agent.body.matchAll(/`(sdlc-[a-z0-9-]+)`/g)) assert.ok(names.has(ref) || roles.has(ref), ref);
   }
+  // The lead's example names specialists in plain text; each one must exist.
+  const lead = agents.find((a) => a.name === "sdlc-lead").body;
+  for (const [, ref] of lead.matchAll(/^\d\. (sdlc-[a-z0-9-]+)/gm)) assert.ok(roles.has(ref), ref);
 });
 
 test("one command installs every tool and can be re-run", (t) => {

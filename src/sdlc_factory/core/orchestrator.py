@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any
 
 from sdlc_factory.core.errors import FactoryError, HandoffRejectedError
-from sdlc_factory.core.planner import Planner, ensure_valid, task_inputs
+from sdlc_factory.core.planner import SHIP_SKILL, Planner, ensure_valid, task_inputs, validate_plan
 from sdlc_factory.core.state import (
     TERMINAL_STEP,
     Attempt,
@@ -161,7 +161,7 @@ class Orchestrator:
 
         if not state.plan:
             steps, rationale = await self.planner.plan(state, self.registry)
-            ensure_valid(steps, self.registry, self.settings.max_steps)
+            ensure_valid(steps, self.registry, self.settings.max_steps, state.request.kind)
             state.plan, state.plan_rationale = steps, rationale
             log.info("plan_created", steps=[f"{s.id}:{s.skill}" for s in steps], rationale=rationale)
             await self._persist(state)
@@ -376,16 +376,30 @@ class Orchestrator:
         if any(s.id == new_id for s in state.plan):
             return  # idempotent on resume
         goal = str(h.get("reason", f"handoff from {step.id}"))[:500]
-        state.plan.append(
-            PlanStep(
-                id=new_id,
-                skill=target,
-                goal=goal,
-                depends_on=[step.id],
-                spawned_by=step.id,
-                inputs=task_inputs(state, goal, h.get("params") or {}),
-            )
+        new = PlanStep(
+            id=new_id,
+            skill=target,
+            goal=goal,
+            depends_on=[step.id],
+            spawned_by=step.id,
+            inputs=task_inputs(state, goal, h.get("params") or {}),
         )
+        # A follow-up must obey the same ordering rules as the plan: devsecops stays last.
+        ship = next((s for s in state.plan if s.skill == SHIP_SKILL), None)
+        candidate = [*state.plan, new]
+        if target == SHIP_SKILL:
+            new.depends_on = [s.id for s in state.plan]
+        elif ship is not None:
+            if ship.status is not StepStatus.PENDING:
+                raise HandoffRejectedError(f"'{target}' cannot be added after {SHIP_SKILL} has started")
+            waits = ship.model_copy(update={"depends_on": [*ship.depends_on, new_id]})
+            candidate = [waits if s is ship else s for s in candidate]
+        errors = validate_plan(candidate, self.registry, max_steps=self.settings.max_steps, kind=state.request.kind)
+        if errors:
+            raise HandoffRejectedError("; ".join(errors))
+        if ship is not None and target != SHIP_SKILL:
+            ship.depends_on = [*ship.depends_on, new_id]
+        state.plan.append(new)
         log.info("handoff_added", from_step=step.id, to=target)
 
     async def _persist(self, state: RunState) -> None:

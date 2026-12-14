@@ -92,7 +92,7 @@ async def _plan(args: argparse.Namespace) -> int:
     state = RunState(request=req, stack=StackDetector().detect(req.repo_path))
     reg = SkillRegistry(p["skills"])
     steps, rationale = await TemplatePlanner().plan(state, reg)
-    ensure_valid(steps, reg, 24)
+    ensure_valid(steps, reg, 24, req.kind)
     conv = ConventionRegistry.load(p["conventions"])
     print(
         json.dumps(

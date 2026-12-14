@@ -163,7 +163,8 @@ approval, which a non-interactive run denies. Review [`config/policy.yaml`](../c
   [the delegation loop](DELEGATION_LOOP.md).
 - **A new skill:** copy a folder in `skills/`, change `skill.yaml`, schemas and the playbook, then add a
   step to `TEMPLATES` in `src/sdlc_factory/core/planner.py` if a workflow should use it.
-- **Selectable agents and workflow descriptions:** edit `skills/_orchestrator/plugin.yaml`. A new kind in
+- **Selectable agents and workflow descriptions:** edit `skills/_orchestrator/plugin.yaml`, and add a
+  specialist's rules and example as `skills/_orchestrator/agents/<name>.md`. A new kind in
   `TEMPLATES` needs an entry there.
 - **Your installer:** set `repository.url` in `package.json` to your fork, run `npm install` once, then
   `npm run plugin` after any change above and commit the result. Your team runs

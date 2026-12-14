@@ -7,7 +7,7 @@ and its lifecycle framing shaped this comparison. Checked against its commit `57
 | --- | --- | --- |
 | Skills | 26 | 41 |
 | Slash commands | 10 | 13, plus 12 multi-step workflows |
-| Agent personas | 5 | 13 |
+| Agent personas | 5 | 43 |
 | Excuses and red flags per skill | yes | yes |
 | Reference checklists | 7 | 7 |
 | Hooks | session start, docs cache, simplify-ignore | session start, docs cache, guard (protected blocks, secrets, git) |

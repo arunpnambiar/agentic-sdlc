@@ -38,7 +38,7 @@ def test_every_template_is_a_valid_plan(kind: str, registry) -> None:
     steps = [
         PlanStep(id=i, skill=s, goal=g, depends_on=d, inputs=task_inputs(state, g)) for i, s, g, d in TEMPLATES[kind]
     ]
-    ensure_valid(steps, registry, 24)
+    ensure_valid(steps, registry, 24, kind)
 
 
 def test_unlisted_toolbox_file_is_rejected(skill: Path) -> None:
