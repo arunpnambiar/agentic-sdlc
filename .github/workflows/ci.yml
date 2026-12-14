@@ -30,7 +30,10 @@ jobs:
       - run: ruff format --check src tests
       - run: ruff check --output-format=github src tests
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-      - run: mypy
+      # The matcher turns mypy errors into annotations on the pull request, like ruff's.
+      - run: |
+          echo "::add-matcher::.github/mypy-matcher.json"
+          mypy
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
       - run: pytest
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}

@@ -28,8 +28,25 @@ _REF = re.compile(r"^([^\s:]+)(?::(\d+)(?:-(\d+))?)?$")
 _SOURCE = re.compile(r"\.(py|js|jsx|ts|tsx|mjs|cjs|java|kt|go|rs|cs|rb|php)$")
 _CODE = re.compile(r"\.(py|js|jsx|ts|tsx|mjs|cjs|java|kt|go|rs|cs|rb|php|c|cc|cpp|h|hpp|swift|scala|vue|svelte|dart)$")
 _NOT_OURS = frozenset(
-    ".git .factory .sdlc .venv venv node_modules vendor third_party dist build target out bin obj coverage "
-    ".next __pycache__".split()
+    {
+        ".git",
+        ".factory",
+        ".sdlc",
+        ".venv",
+        "venv",
+        "node_modules",
+        "vendor",
+        "third_party",
+        "dist",
+        "build",
+        "target",
+        "out",
+        "bin",
+        "obj",
+        "coverage",
+        ".next",
+        "__pycache__",
+    }
 )
 _TEST = re.compile(r"(^|/)(tests?|__tests__|e2e|specs?)/|(^|/)test_|(_test|\.test|\.spec)\.|Tests?\.(java|kt|cs)$")
 _MD_LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
