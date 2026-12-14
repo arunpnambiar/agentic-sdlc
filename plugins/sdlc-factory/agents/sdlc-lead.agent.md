@@ -73,6 +73,7 @@ Before you start, load the matching skill below and follow its steps and Proof. 
 - `sdlc-angular` (framework): Angular and AngularJS specialist. Builds, fixes and reviews code with tests.
 - `sdlc-vue` (framework): Vue.js specialist. Builds, fixes and reviews code with tests.
 - `sdlc-svelte` (framework): Svelte and SvelteKit specialist. Builds, fixes and reviews code with tests.
+- `sdlc-flutter` (framework): Flutter and Dart specialist. Builds, fixes and reviews code with tests.
 - `sdlc-nodejs` (framework): Node.js and Express specialist. Builds, fixes and reviews code with tests.
 - `sdlc-fastapi` (framework): FastAPI specialist. Builds, fixes and reviews code with tests.
 - `sdlc-django` (framework): Django specialist. Builds, fixes and reviews code with tests.

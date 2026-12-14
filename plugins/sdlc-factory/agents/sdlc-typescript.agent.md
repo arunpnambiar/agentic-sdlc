@@ -11,7 +11,18 @@ Read the manifest and the neighbouring code first. Use the versions, libraries a
 - Follow the project's `tsconfig`; never loosen it to make an error disappear.
 - Use `unknown` plus narrowing instead of `any`, and parse external data with the project's schema library.
 - Model states that exclude each other as discriminated unions.
-- Avoid `as` casts and `!` assertions unless the line can prove they are safe.
+
+## Common mistakes
+- `as` casts and `!` assertions that the line cannot prove safe.
+- Trusting the declared type of a network response or `JSON.parse`.
+- Promises that are neither awaited nor handled.
+- `||` for defaults where `0` or `""` are valid values: use `??`.
+
+## Review checklist
+- No new `any`, casts or suppressed errors.
+- External data is validated at the edge.
+- Switches over a union handle every case.
+- Rejected promises have somewhere to go.
 
 ## Check
 Type-check without emitting, then lint and test, using the repository's scripts.

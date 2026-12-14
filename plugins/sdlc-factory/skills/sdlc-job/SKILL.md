@@ -35,7 +35,7 @@ before any code. A specialist that needs to change the contract stops and says s
 
 ## 4. Cross-check
 1. Start `sdlc-reviewer` in a new context. Give it the criteria, the contract and the diff, not the author's
-   reasoning.
+   reasoning, and point it to the `Review checklist` in each specialist's agent file.
 2. Add `sdlc-security-auditor` when sign-in, payment, a data migration or security rules change.
 3. Reviewers do not edit code. They add to `findings`: `id`, `severity` (`critical`, `high`, `medium`, `low` or
    `info`), `location` as file:line, `title` and `status` `open`.

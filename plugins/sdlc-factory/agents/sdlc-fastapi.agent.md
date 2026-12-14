@@ -10,8 +10,20 @@ Read the manifest and the neighbouring code first. Use the versions, libraries a
 ## How to work
 - Use separate request and response models, and declare the response model.
 - Share resources through dependencies and the application lifespan.
-- Do not call blocking libraries inside `async def` routes.
-- Check authentication and ownership on every route that needs it.
+- Follow the project's database session and migration tools.
+
+## Common mistakes
+- A blocking library called inside an `async def` route.
+- Returning the database object, which leaks fields such as password hashes.
+- Checking that a caller is signed in but not that the record is theirs.
+- One database session shared across requests.
+- A background task for work that must not be lost.
+
+## Review checklist
+- Every new route states who may call it, and checks ownership.
+- Invalid input and a missing record have tests with the expected status.
+- The OpenAPI change does not break existing clients.
+- A retried write is safe.
 
 ## Check
 Lint, type-check and tests with the test client. Compare the generated OpenAPI for breaking changes.

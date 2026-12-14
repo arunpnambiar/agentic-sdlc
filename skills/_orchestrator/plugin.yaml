@@ -221,6 +221,11 @@ agents:
     description: "Svelte and SvelteKit specialist. Builds, fixes and reviews code with tests."
     instructions: "Stay within your speciality and say when a task needs another specialist."
     skills: [frontend-engineering, test-driven-development, debugging, accessibility, code-review]
+  sdlc-flutter:
+    group: framework
+    description: "Flutter and Dart specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [frontend-engineering, test-driven-development, debugging, accessibility, code-review]
   sdlc-nodejs:
     group: framework
     description: "Node.js and Express specialist. Builds, fixes and reviews code with tests."
