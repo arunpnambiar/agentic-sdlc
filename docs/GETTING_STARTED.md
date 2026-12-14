@@ -11,7 +11,10 @@ This sets up GitHub Copilot, Claude Code, Codex and Antigravity. Name a tool to 
 supported tool. See [TOOLS.md](TOOLS.md).
 
 ## 2. Try one thing
-Type `/sdlc-help` and describe your task, or go straight to a command:
+The first time, type `/sdlc-baseline`: it reverse engineers the application into `docs/baseline/`. Before any
+code change you get a plan in `tasks/plan.md` to revise or approve.
+
+Then type `/sdlc-help` and describe your task, or go straight to a command:
 
 | You have | Type |
 | --- | --- |

@@ -2,11 +2,18 @@
 
 ## Unreleased
 ### Added
+- `baseline-docs` skill: architecture, system design, API, data model, business logic, class and method level
+  documents in `docs/baseline/`, written on first use and updated as the code changes.
+- Plan first: `sdlc-factory go` and `revise`, `--auto-approve`, and a richer plan template.
+- `/sdlc-baseline` command.
 - 30 specialist agents for languages, frameworks, databases, system design, API design and AI features.
 - `sdlc-lead` lists the specialists and how to hand work to them.
 ### Changed
 - Plans are rejected when a code change does not depend on discovery, or `devsecops` is not the last step.
   Handoffs must follow the same rules, and a pending `devsecops` step waits for them.
+- **Breaking:** `start`, `run` and the GitHub Action stop before changing code until the plan is approved.
+  The Action needs `auto-approve: true` to implement.
+- Verification no longer runs build and test gates when a step only changed Markdown, reStructuredText or AsciiDoc.
 
 ## 0.2.0 (2026-12-14)
 ### Added

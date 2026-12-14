@@ -1,0 +1,13 @@
+id: baseline-docs
+name: Baseline Documentation from Reverse Engineering
+version: 1.0.0
+description: Reverse engineer a repository into lasting baseline documents in docs/baseline/ - architecture, system design, API, data model, business logic, class and method level module notes, security, operations and risks - each backed by file and line evidence.
+tier: worker
+writes_code: true
+allowed_tools:
+  - "workspace:*"
+  - "context7:*"
+required_servers: []
+handoffs: []
+verification: [schema, grounding, evidence_exists]
+budget: { max_turns: 100, max_tool_calls: 400, max_refinements: 2, max_output_repairs: 2 }

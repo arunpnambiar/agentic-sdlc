@@ -10,7 +10,7 @@ No checklist guarantees stars. These are the things you control.
 - [ ] Record a 60 to 90 second screen capture of one command doing real work. Put it at the top of the README.
 
 ## Repository settings (GitHub web)
-- **Description:** `41 agent skills with machine-checked proof for Claude Code, Copilot, Codex, Cursor and Antigravity`
+- **Description:** `42 agent skills with machine-checked proof for Claude Code, Copilot, Codex, Cursor and Antigravity`
 - **Website:** `https://arunpnambiar.github.io/agentic-sdlc/`
 - **Topics:** `agent-skills claude-code claude-code-plugin github-copilot codex cursor antigravity mcp ai-agents sdlc devsecops code-review`
 - **Social preview:** Settings → General → upload `docs/social-preview.png`

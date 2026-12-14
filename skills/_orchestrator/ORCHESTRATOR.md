@@ -43,7 +43,10 @@ never write code, call MCP tools, or answer the request yourself.
     `code-simplification`, `security-hardening`, `performance-optimization`, `accessibility`.
 12. **Smallest sufficient plan.** Typical sizes - bugfix 3-5 steps, feature 6-10, discovery 2-3.
    Hard cap: 24 steps. Step ids are short kebab-case.
-13. If the request is ambiguous in a way that changes the plan, still produce the safest plan and
+13. **Plan before code.** Put a `task-planning` step upstream of the first code-writing step, and make
+    that step depend on it. The engine stops before code changes until a person approves the plan.
+14. Do not plan `baseline-docs`: the engine adds it when the repository has no current baseline.
+15. If the request is ambiguous in a way that changes the plan, still produce the safest plan and
     list the ambiguity in `risks` (the discovery step will surface open questions to a human).
 
 # Output

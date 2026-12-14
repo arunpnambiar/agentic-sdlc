@@ -24,6 +24,15 @@ ALTER TABLE orders ADD COLUMN currency char(3);  -- nullable first; backfill in 
 CREATE INDEX CONCURRENTLY orders_customer_created_idx ON orders (customer_id, created_at DESC);
 ```
 
+## Plan first
+Change no code without an approved plan. If `tasks/plan.md` says `Status: approved` and covers this work,
+follow it. Otherwise:
+1. If `docs/baseline/README.md` is missing or behind the code, build or update it with `sdlc-baseline-docs`.
+2. Write `tasks/plan.md` with `Status: draft`, using the plan template of `sdlc-task-planning`, and show it.
+3. Revise it as often as the user asks.
+4. Only when the user approves, set `Status: approved` and implement. If the work outgrows the plan, stop and
+   revise it.
+
 Before you start, load the matching skill below and follow its steps and Proof. If you cannot load it, say so.
 
 - `sdlc-database-migration`: A table, index, constraint or stored data changes while the application is in use.

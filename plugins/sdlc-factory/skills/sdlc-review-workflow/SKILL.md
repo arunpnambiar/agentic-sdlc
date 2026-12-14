@@ -7,6 +7,15 @@ description: "Run the Review workflow (1 step). Use when: The user wants a desig
 
 The user wants a design and code quality review of a change.
 
+## Plan first
+Change no code without an approved plan. If `tasks/plan.md` says `Status: approved` and covers this work,
+follow it. Otherwise:
+1. If `docs/baseline/README.md` is missing or behind the code, build or update it with `sdlc-baseline-docs`.
+2. Write `tasks/plan.md` with `Status: draft`, using the plan template of `sdlc-task-planning`, and show it.
+3. Revise it as often as the user asks.
+4. Only when the user approves, set `Status: approved` and implement. If the work outgrows the plan, stop and
+   revise it.
+
 ## Steps
 Run them in this order. A step starts only when the steps it depends on are done.
 
@@ -18,7 +27,7 @@ Run them in this order. A step starts only when the steps it depends on are done
 3. Tell the user in a few lines what the step found or changed.
 
 ## Checkpoints
-- Before **review**, the first step that changes files, show what you plan to change and wait for approval.
+- Before **review**, the first step that changes code, the plan must be approved (see Plan first).
 - Stop and report if a step fails its Proof and you cannot fix it.
 - Do not push, open a pull request or merge without the user's approval.
 

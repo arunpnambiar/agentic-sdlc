@@ -31,6 +31,20 @@ const RULES = [
   "Do not push, open a pull request or merge without the user's approval.",
 ];
 
+// Coding tools cannot enforce this the way the engine does, so every place that changes code says it.
+const BASELINE_FIRST =
+  "If `docs/baseline/README.md` is missing or behind the code, build or update it with `sdlc-baseline-docs`.";
+const PLAN_FIRST = [
+  "## Plan first",
+  "Change no code without an approved plan. If `tasks/plan.md` says `Status: approved` and covers this work,",
+  "follow it. Otherwise:",
+  `1. ${BASELINE_FIRST}`,
+  "2. Write `tasks/plan.md` with `Status: draft`, using the plan template of `sdlc-task-planning`, and show it.",
+  "3. Revise it as often as the user asks.",
+  "4. Only when the user approves, set `Status: approved` and implement. If the work outgrows the plan, stop and",
+  "   revise it.",
+];
+
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), "utf8").replace(/\r\n/g, "\n");
 const exists = (rel) => fs.existsSync(path.join(ROOT, rel));
 const list = (rel) => (exists(rel) ? fs.readdirSync(path.join(ROOT, rel)).sort() : []);
@@ -76,6 +90,18 @@ export function parseTemplates(source) {
     }
   }
   throw new Error("planner.py: TEMPLATES is not closed");
+}
+
+// Skills that only write documents need no approval. Read from planner.py so plugin and engine agree.
+export function documentSkills(source) {
+  const sets = [/DOCUMENT_ONLY_SKILLS = frozenset\(\s*\{([^}]*)\}/, /NO_APPROVAL_SKILLS = DOCUMENT_ONLY_SKILLS \| \{([^}]*)\}/];
+  return new Set(
+    sets.flatMap((pattern) => {
+      const found = pattern.exec(source);
+      if (!found) throw new Error("planner.py: document-only skill sets not found");
+      return [...found[1].matchAll(/"([a-z0-9-]+)"/g)].map((m) => m[1]);
+    }),
+  );
 }
 
 function sharedSchemas() {
@@ -138,6 +164,7 @@ function skillMarkdown(skill) {
     "",
     RULES.join(" "),
   ];
+  if (skill.needsPlan) lines.push("", ...PLAN_FIRST);
   for (const server of skill.required_servers ?? []) {
     if (!NEEDS[server]) throw new Error(`${skill.id}: describe required server '${server}' in NEEDS`);
     lines.push("", `This skill needs ${NEEDS[server]}. If you do not have one, tell the user before you start and do`,
@@ -169,7 +196,8 @@ function skillMarkdown(skill) {
 }
 
 function workflowMarkdown(kind, meta, steps, skills) {
-  const writer = steps.find(([, skillId]) => skills.get(skillId)?.writes_code);
+  const gated = steps.find(([, skillId]) => skills.get(skillId)?.needsPlan);
+  const writer = gated ?? steps.find(([, skillId]) => skills.get(skillId)?.writes_code);
   const order = steps.map(([id, skillId, goal, deps], i) => {
     if (!skills.has(skillId)) throw new Error(`workflow '${kind}': unknown skill '${skillId}'`);
     const after = deps.length ? ` (after: ${deps.join(", ")})` : "";
@@ -178,7 +206,9 @@ function workflowMarkdown(kind, meta, steps, skills) {
   const checkpoints = ["- Stop and report if a step fails its Proof and you cannot fix it."];
   if (writer) {
     checkpoints.unshift(
-      `- Before **${writer[0]}**, the first step that changes files, show what you plan to change and wait for approval.`,
+      gated
+        ? `- Before **${writer[0]}**, the first step that changes code, the plan must be approved (see Plan first).`
+        : `- Before **${writer[0]}**, the first step that changes files, show what you plan to change and wait for approval.`,
     );
   }
   checkpoints.push("- Do not push, open a pull request or merge without the user's approval.");
@@ -187,6 +217,8 @@ function workflowMarkdown(kind, meta, steps, skills) {
     `# ${meta.title} workflow`,
     "",
     meta.when,
+    "",
+    ...(gated ? PLAN_FIRST : ["## First run", BASELINE_FIRST]),
     "",
     "## Steps",
     "Run them in this order. A step starts only when the steps it depends on are done.",
@@ -237,11 +269,14 @@ function agentMarkdown(name, role, workflows, skills, agents) {
   const team = Object.entries(role.team ? agents : {})
     .filter(([, member]) => member.group)
     .map(([member, { group, description }]) => `- \`${member}\` (${group}): ${oneLine(description)}`);
+  const used = [...(role.skills ?? []), ...(role.workflows === "all" ? [...skills.keys()] : [])];
+  const plan = used.some((id) => skills.get(id).needsPlan) ? [...PLAN_FIRST, ""] : [];
   return `${[
     ...frontmatter(name, oneLine(role.description)),
     oneLine(role.instructions),
     "",
     ...guide,
+    ...plan,
     "Before you start, load the matching skill below and follow its steps and Proof. If you cannot load it, say so.",
     "",
     ...rows,
@@ -257,10 +292,14 @@ export function build() {
   const url = JSON.parse(read("package.json")).repository.url;
   const [, repository, owner] = /^(?:git\+)?(https:\/\/github\.com\/([^/]+)\/[^/]+?)(?:\.git)?$/.exec(url) ?? [];
   if (!owner) throw new Error("package.json: repository.url must be a https://github.com/<owner>/<repo> URL");
-  const skills = new Map(loadSkills().map((s) => [s.id, s]));
+  const planner = read("src/sdlc_factory/core/planner.py");
+  const documentOnly = documentSkills(planner);
+  const skills = new Map(
+    loadSkills().map((s) => [s.id, { ...s, needsPlan: Boolean(s.writes_code) && !documentOnly.has(s.id) }]),
+  );
   const shared = sharedSchemas();
   const config = parse(read("skills/_orchestrator/plugin.yaml"));
-  const templates = parseTemplates(read("src/sdlc_factory/core/planner.py"));
+  const templates = parseTemplates(planner);
   const files = new Map();
 
   files.set(MARKETPLACE, json({

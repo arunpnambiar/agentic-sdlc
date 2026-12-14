@@ -49,6 +49,7 @@ commands:
   interview: { title: Interview me about what to build, run: [requirements-interview] }
   spec: { title: Write the specification first, run: [specification] }
   plan: { title: Break the spec into tasks, run: [task-planning] }
+  baseline: { title: Reverse engineer and document this repository, run: [reverse-engineering, baseline-docs] }
   build:
     title: Build the plan in verified slices
     run: [incremental-delivery, test-driven-development]
@@ -77,7 +78,7 @@ agents:
   sdlc-reverse-engineer:
     description: Maps an existing codebase with file and line evidence. Does not change code.
     instructions: Explain how the system works from what you read. Do not change code.
-    skills: [reverse-engineering, docs-research]
+    skills: [reverse-engineering, baseline-docs, docs-research]
   sdlc-architect:
     description: Designs target architecture and low-level design, with decisions recorded. Does not change code.
     instructions: Produce designs and decision records grounded in the existing code. Do not change code.
@@ -106,7 +107,7 @@ agents:
   sdlc-documenter:
     description: Writes onboarding and architecture documents backed by code evidence.
     instructions: State only what the code supports. List what you could not confirm.
-    skills: [reverse-engineering, documentation]
+    skills: [reverse-engineering, baseline-docs, documentation]
     workflows: [document]
   sdlc-incident-responder:
     description: Triages errors and alerts, finds the likely cause and specifies a regression test.

@@ -2,7 +2,7 @@
   "name": "sdlc-factory-skills",
   "version": "0.2.0",
   "private": true,
-  "description": "41 SDLC skills, slash commands and agent personas for Claude Code, Copilot, Codex, Cursor, Antigravity and more, with machine-checked proof for every skill.",
+  "description": "42 SDLC skills, slash commands and agent personas for Claude Code, Copilot, Codex, Cursor, Antigravity and more, with machine-checked proof for every skill.",
   "license": "Apache-2.0",
   "type": "module",
   "repository": {

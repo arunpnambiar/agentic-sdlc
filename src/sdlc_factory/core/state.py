@@ -94,6 +94,9 @@ class RunState(BaseModel):
     stack: StackProfile | None = None
     plan: list[PlanStep] = Field(default_factory=list)
     plan_rationale: str = ""
+    base_commit: str | None = None  # the commit the plan was made against
+    approved_steps: list[str] = Field(default_factory=list)  # code steps a person allowed to run
+    plan_feedback: list[str] = Field(default_factory=list)  # what they asked to change, oldest first
     workspace: str | None = None
     branch: str | None = None
     artifacts: dict[str, Any] = Field(default_factory=dict)

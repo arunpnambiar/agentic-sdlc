@@ -7,6 +7,9 @@ description: "Run the Specify workflow (3 steps). Use when: The user has a reque
 
 The user has a request to turn into agreed requirements, a spec and a task plan before coding.
 
+## First run
+If `docs/baseline/README.md` is missing or behind the code, build or update it with `sdlc-baseline-docs`.
+
 ## Steps
 Run them in this order. A step starts only when the steps it depends on are done.
 

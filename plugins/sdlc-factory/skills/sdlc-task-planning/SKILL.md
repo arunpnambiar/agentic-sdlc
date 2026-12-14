@@ -24,7 +24,9 @@ A spec or clear requirement exists and the work spans more than one change.
 3. For each task give an id, acceptance check, files likely touched and dependencies.
 4. Order by risk and dependency; put the thing most likely to sink the plan first.
 5. Add a checkpoint after every few tasks where a human can stop or redirect.
-6. Write `tasks/plan.md`, naming the source spec on the first line.
+6. Write `tasks/plan.md` from `files/plan-template.md`: `Status: draft` first, then the source spec.
+7. Read the draft once as a critic (missing cases, needless tasks, unused existing code) and fix it before showing it.
+8. Show the plan and revise it as asked. Only the person who approves it changes the status.
 ## Decisions
 - If a task needs more than about five files, then split it.
 - If a task has no check, then it is not a task yet.

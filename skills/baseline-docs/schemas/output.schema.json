@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["summary", "documents", "modules", "pending_modules", "files_changed", "open_questions"],
+  "properties": {
+    "summary": {"type": "string", "maxLength": 3000},
+    "documents": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["path", "purpose", "evidence"],
+        "properties": {
+          "path": {"type": "string"},
+          "purpose": {"type": "string"},
+          "evidence": {"$ref": "https://schemas.sdlc-factory.dev/evidence.json"}
+        },
+        "additionalProperties": false
+      }
+    },
+    "modules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["name", "path", "document", "files", "symbols"],
+        "properties": {
+          "name": {"type": "string"},
+          "path": {"type": "string"},
+          "document": {"type": "string"},
+          "files": {"type": "array", "items": {"type": "string"}},
+          "symbols": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["name", "file", "methods"],
+              "properties": {
+                "name": {"type": "string"},
+                "file": {"type": "string"},
+                "methods": {"type": "array", "items": {"type": "string"}}
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "pending_modules": {"type": "array", "items": {"type": "string"}},
+    "files_changed": {"type": "array", "items": {"$ref": "https://schemas.sdlc-factory.dev/file-change.json"}},
+    "doc_citations": {"type": "array", "items": {"$ref": "https://schemas.sdlc-factory.dev/citation.json"}},
+    "open_questions": {"type": "array", "items": {"type": "string"}},
+    "handoffs": {"type": "array", "items": {"$ref": "https://schemas.sdlc-factory.dev/handoff.json"}}
+  },
+  "additionalProperties": false
+}

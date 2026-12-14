@@ -1,0 +1,47 @@
+checks:
+  - id: code-read
+    check: Source files were read before writing.
+    type: tool_called
+    tool: workspace__read_file
+    cause: "Steps 2: read a module before describing it"
+  - id: evidence-resolves
+    check: Every evidence reference points at an existing file and line.
+    type: evidence_resolves
+    cause: "Steps 5: cite path and line"
+  - id: evidence-read
+    check: Every cited file was read or returned by a search.
+    type: evidence_was_read
+    cause: "Decisions: untraced behaviour goes to open_questions"
+  - id: required-documents
+    check: Every document of the baseline set exists.
+    type: files_present
+    paths: "docs/baseline/README.md|docs/baseline/overview.md|docs/baseline/architecture.md|docs/baseline/system-design.md|docs/baseline/api.md|docs/baseline/data-model.md|docs/baseline/business-logic.md|docs/baseline/security.md|docs/baseline/operations.md|docs/baseline/testing-and-risks.md"
+    cause: "Steps 3: write the whole document set"
+  - id: source-coverage
+    check: Every source file is in a documented module or a pending one.
+    type: source_files_listed
+    cause: "Definition of done: nothing silently skipped"
+  - id: symbols-documented
+    check: Every listed class and method is in its source file and in its module document.
+    type: symbols_documented
+    cause: "Steps 2: class and method level"
+  - id: docs-only
+    check: Only files under docs/baseline/ were written.
+    type: diff_only
+    paths: '^docs/baseline/.+\.md$'
+    cause: "Purpose: this skill writes documents"
+  - id: links-resolve
+    check: Relative links in written Markdown point at existing files.
+    type: markdown_links_resolve
+    cause: "Steps 4: the index links to every document"
+  - id: claims-match-git
+    check: files_changed equals the files actually modified.
+    type: claims_match_writes
+    cause: "Steps 6: list exactly what changed"
+  - id: no-secrets
+    check: Output and added lines contain no secret-shaped strings.
+    type: no_secrets
+    cause: "Edge cases: locations, never values"
+unverifiable:
+  - Whether each description matches what the code does.
+  - Whether the diagrams show the flows that matter.

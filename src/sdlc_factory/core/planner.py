@@ -27,6 +27,10 @@ SHIP_SKILL = "devsecops"
 DOCUMENT_ONLY_SKILLS = frozenset(
     {"idea-refinement", "requirements-interview", "specification", "task-planning", "shipping-launch"}
 )
+# These may run before the plan is approved; the orchestrator checks that they only changed documents.
+NO_APPROVAL_SKILLS = DOCUMENT_ONLY_SKILLS | {"baseline-docs", "documentation"}
+# Re-run with the reviewer's comments when a plan is sent back.
+REVISABLE_SKILLS = frozenset({"system-architecture", "system-design", "task-planning"})
 
 TEMPLATES: dict[str, list[StepSpec]] = {
     "discovery": [
@@ -37,7 +41,8 @@ TEMPLATES: dict[str, list[StepSpec]] = {
         ("discover", "reverse-engineering", "Map the impacted area of the codebase", []),
         ("research", "docs-research", "Ground APIs/versions for libraries in scope", ["discover"]),
         ("design", "system-design", "Low-level design aligned to acceptance criteria", ["discover", "research"]),
-        ("implement", "code-generation", "Implement the design incl. unit tests", ["design", "research"]),
+        ("plan", "task-planning", "Plan the change: approach, files, tests and risks", ["design"]),
+        ("implement", "code-generation", "Implement the design incl. unit tests", ["design", "research", "plan"]),
         ("review", "clean-design-review", "SOLID/clean-architecture review + fixes", ["implement"]),
         ("test-plan", "test-strategy", "Derive test plan from acceptance criteria", ["design"]),
         ("e2e", "playwright-automation", "Generate E2E/API automation", ["implement", "test-plan"]),
@@ -45,25 +50,29 @@ TEMPLATES: dict[str, list[StepSpec]] = {
     ],
     "bugfix": [
         ("discover", "reverse-engineering", "Locate the defect and its blast radius", []),
-        ("implement", "code-generation", "Fix root cause + regression test", ["discover"]),
+        ("plan", "task-planning", "Plan the change: approach, files, tests and risks", ["discover"]),
+        ("implement", "code-generation", "Fix root cause + regression test", ["discover", "plan"]),
         ("ship", "devsecops", "Scan and open PR", ["implement"]),
     ],
     "incident": [
         ("triage", "incident-triage", "Correlate errors/traces to code", []),
         ("discover", "reverse-engineering", "Inspect implicated code paths", ["triage"]),
-        ("implement", "code-generation", "Fix + regression test from the stack trace", ["triage", "discover"]),
+        ("plan", "task-planning", "Plan the change: approach, files, tests and risks", ["triage", "discover"]),
+        ("implement", "code-generation", "Fix + regression test from the stack trace", ["triage", "discover", "plan"]),
         ("ship", "devsecops", "Scan and open PR", ["implement"]),
     ],
     "tests": [
         ("discover", "reverse-engineering", "Map testable surface and contracts", []),
         ("test-plan", "test-strategy", "Risk-based test plan", ["discover"]),
-        ("e2e", "playwright-automation", "Generate automation suites", ["test-plan"]),
+        ("plan", "task-planning", "Plan the change: approach, files, tests and risks", ["test-plan"]),
+        ("e2e", "playwright-automation", "Generate automation suites", ["test-plan", "plan"]),
     ],
     "review": [("review", "clean-design-review", "Review the change set", [])],
     "upgrade": [
         ("discover", "reverse-engineering", "Map manifests, versions in use and upgrade blast radius", []),
         ("research", "docs-research", "Find target versions and breaking changes", ["discover"]),
-        ("upgrade", "application-upgrade", "Upgrade in small verified increments", ["discover", "research"]),
+        ("plan", "task-planning", "Plan the change: approach, files, tests and risks", ["discover", "research"]),
+        ("upgrade", "application-upgrade", "Upgrade in small verified increments", ["discover", "research", "plan"]),
         ("review", "clean-design-review", "Review the upgrade changes", ["upgrade"]),
         ("ship", "devsecops", "Scan and open PR", ["review"]),
     ],
@@ -78,7 +87,8 @@ TEMPLATES: dict[str, list[StepSpec]] = {
     "refactor": [
         ("discover", "reverse-engineering", "Map dependencies and hotspots", []),
         ("design", "system-design", "Target design + migration steps", ["discover"]),
-        ("implement", "code-generation", "Refactor behind passing tests", ["design"]),
+        ("plan", "task-planning", "Plan the change: approach, files, tests and risks", ["design"]),
+        ("implement", "code-generation", "Refactor behind passing tests", ["design", "plan"]),
         ("review", "clean-design-review", "Review", ["implement"]),
         ("ship", "devsecops", "Scan and open PR", ["review"]),
     ],

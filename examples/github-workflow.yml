@@ -16,6 +16,10 @@ on:
       description:
         description: Details or bug report
         required: false
+      auto-approve:
+        description: Implement without stopping at the plan (read an earlier plan first)
+        type: boolean
+        default: false
 permissions:
   contents: read # the factory cannot push; you get a patch to review
 jobs:
@@ -36,4 +40,5 @@ jobs:
           kind: ${{ inputs.kind }}
           title: ${{ inputs.title }}
           description: ${{ inputs.description }}
+          auto-approve: ${{ inputs.auto-approve }}
           # setup-command: npm ci        # or: pip install -e ".[dev]"

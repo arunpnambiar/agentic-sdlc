@@ -1,0 +1,12 @@
+{
+  "skill": "baseline-docs",
+  "positive": [
+    "create the baseline documents for this repository before we change anything",
+    "reverse engineer this app into architecture, business logic and class and method level documents",
+    "the baseline docs are behind the code, bring docs/baseline up to date"
+  ],
+  "negative": [
+    "add a database column",
+    "is this ready to ship"
+  ]
+}

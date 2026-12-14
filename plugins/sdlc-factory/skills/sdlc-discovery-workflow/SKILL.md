@@ -7,6 +7,9 @@ description: "Run the Discovery workflow (2 steps). Use when: The user wants to 
 
 The user wants to understand or reverse engineer an existing repository.
 
+## First run
+If `docs/baseline/README.md` is missing or behind the code, build or update it with `sdlc-baseline-docs`.
+
 ## Steps
 Run them in this order. A step starts only when the steps it depends on are done.
 

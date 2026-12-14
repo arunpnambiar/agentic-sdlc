@@ -5,7 +5,7 @@ and its lifecycle framing shaped this comparison. Checked against its commit `57
 
 | | agent-skills | SDLC Factory 0.2 |
 | --- | --- | --- |
-| Skills | 26 | 41 |
+| Skills | 26 | 42 |
 | Slash commands | 10 | 13, plus 12 multi-step workflows |
 | Agent personas | 5 | 43 |
 | Excuses and red flags per skill | yes | yes |

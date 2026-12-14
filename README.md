@@ -2,10 +2,10 @@
 
 [![ci](https://github.com/arunpnambiar/agentic-sdlc/actions/workflows/ci.yml/badge.svg)](https://github.com/arunpnambiar/agentic-sdlc/actions/workflows/ci.yml)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
-![Skills](https://img.shields.io/badge/skills-41-success)
+![Skills](https://img.shields.io/badge/skills-42-success)
 
-**41 software delivery skills for Claude Code, GitHub Copilot, Codex, Cursor, Antigravity and more.**
-Each one comes with checks a machine runs on the result (279 in all), so "done" is more than the agent saying so.
+**42 software delivery skills for Claude Code, GitHub Copilot, Codex, Cursor, Antigravity and more.**
+Each one comes with checks a machine runs on the result (289 in all), so "done" is more than the agent saying so.
 
 > **Status: alpha (v0.2).** Tested with automated tests, stand-in servers and a scripted model. **Not yet validated
 > against live MCP servers or a live model.** See [Status and limitations](#status-and-limitations).
@@ -14,6 +14,15 @@ Each one comes with checks a machine runs on the result (279 in all), so "done" 
  DEFINE  ->  PLAN  ->  BUILD  ->  VERIFY  ->  REVIEW  ->  SHIP
  /sdlc-spec  /sdlc-plan  /sdlc-build  /sdlc-test  /sdlc-review  /sdlc-ship
 ```
+
+## Plan first, on a documented system
+1. **Baseline.** On first use the repository is reverse engineered into `docs/baseline/`: architecture, system
+   design, API, data model, business logic, class and method level module notes, security, operations and risks.
+   Later runs update what the code changed. Run it on its own with `/sdlc-baseline`.
+2. **Plan.** You get a plan (approach, changes by file and method, tests, risks) and revise it as often as you like.
+3. **Build.** Code changes only after you approve.
+
+The engine enforces this. In coding tools it is an instruction to the model.
 
 ## Use it in your application
 
@@ -175,7 +184,7 @@ copilot plugin install sdlc-factory@agentic-sdlc
 
 Longer jobs run as workflows, `/sdlc-<name>-workflow`: `discovery`, `feature`, `bugfix`, `incident`, `tests`, `review`, `upgrade`, `document`, `performance`, `refactor`, `specify`, `launch`.
 
-## All 41 skills
+## All 42 skills
 
 ### Discover and define
 
@@ -252,6 +261,7 @@ Longer jobs run as workflows, `/sdlc-<name>-workflow`: `discovery`, `feature`, `
 | [application-upgrade](skills/application-upgrade/SKILL.md) | The request is to upgrade, update or migrate versions of a runtime, framework or dependency. |
 | [deprecation-migration](skills/deprecation-migration/SKILL.md) | An old system, API, flag or dependency is being replaced or removed. |
 | [documentation](skills/documentation/SKILL.md) | The request is to document a repository, write onboarding or architecture notes, or refresh a stale README. |
+| [baseline-docs](skills/baseline-docs/SKILL.md) | A repository has no baseline documents in docs/baseline/, or they are behind the code. |
 
 ## Agents
 
@@ -270,8 +280,12 @@ With an Anthropic, OpenAI, Gemini or compatible API key, the Python engine adds 
 and verify-and-rollback:
 
 ```bash
-sdlc-factory start /path/to/your/app --kind discovery
+sdlc-factory start /path/to/your/app --kind bugfix --title "..."   # stops at the plan
+sdlc-factory revise <run-id> --feedback "also handle an empty basket"
+sdlc-factory go <run-id>                                            # approve: implement, verify, review
 ```
+
+Add `--interactive` to approve or revise in the terminal, or `--auto-approve` to skip the stop.
 
 [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/arunpnambiar/agentic-sdlc)
 

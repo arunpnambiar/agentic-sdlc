@@ -29,6 +29,10 @@ inputs:
     description: Key for the base-url endpoint.
     required: false
     default: ""
+  auto-approve:
+    description: '"true" implements without waiting for plan approval. Otherwise a run stops at the plan and changes no code.'
+    required: false
+    default: "false"
   context7-api-key:
     description: Optional Context7 key. Needed for the feature and upgrade kinds.
     required: false
@@ -83,6 +87,7 @@ runs:
         FACTORY_KIND: ${{ inputs.kind }}
         FACTORY_TITLE: ${{ inputs.title }}
         FACTORY_DESCRIPTION: ${{ inputs.description }}
+        FACTORY_AUTO_APPROVE: ${{ inputs.auto-approve }}
       run: |
         # an empty value would count as "configured", so drop it
         for var in CONTEXT7_API_KEY ANTHROPIC_API_KEY OPENAI_API_KEY GEMINI_API_KEY \
@@ -91,7 +96,15 @@ runs:
         done
         args=(--kind "$FACTORY_KIND" --description "$FACTORY_DESCRIPTION" --state-dir "$RUNNER_TEMP/factory")
         if [ -n "$FACTORY_TITLE" ]; then args+=(--title "$FACTORY_TITLE"); fi
-        sdlc-factory --home "$GITHUB_ACTION_PATH" start "$GITHUB_WORKSPACE" "${args[@]}"
+        if [ "$FACTORY_AUTO_APPROVE" = "true" ]; then args+=(--auto-approve); fi
+        code=0
+        sdlc-factory --home "$GITHUB_ACTION_PATH" start "$GITHUB_WORKSPACE" "${args[@]}" || code=$?
+        if [ "$code" -eq 3 ]; then
+          echo "::notice::The plan is waiting for approval. Review it, then run again with auto-approve set to true."
+          cat "$RUNNER_TEMP"/factory/*.plan.md >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+        fi
+        exit "$code"
     - uses: actions/upload-artifact@v4
       if: always()
       with:
@@ -99,4 +112,5 @@ runs:
         path: |
           ${{ runner.temp }}/factory/*.json
           ${{ runner.temp }}/factory/*.patch
+          ${{ runner.temp }}/factory/*.plan.md
         if-no-files-found: warn

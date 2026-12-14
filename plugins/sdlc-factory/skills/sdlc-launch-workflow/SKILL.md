@@ -7,6 +7,9 @@ description: "Run the Launch workflow (5 steps). Use when: The user wants a go o
 
 The user wants a go or no-go decision before releasing a change.
 
+## First run
+If `docs/baseline/README.md` is missing or behind the code, build or update it with `sdlc-baseline-docs`.
+
 ## Steps
 Run them in this order. A step starts only when the steps it depends on are done.
 
