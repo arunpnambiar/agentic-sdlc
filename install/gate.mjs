@@ -539,6 +539,7 @@ export function reviewPack({ name, job, base, checks, results, files, plan }) {
     "",
     "## Not checked",
     "",
+    "- Whether a person approved the plan, or a waiver: the model writes those lines.",
     "- Whether the tests are meaningful: the gate only knows they exist and pass.",
     "- Whether the review really ran in a separate context: the model records that.",
     ...array(job.notChecked).map((item) => `- ${cell(item)}`),

@@ -22,7 +22,7 @@ Each has its own working rules, checks and an example in `skills/_orchestrator/a
 | Area | Agents (all start with `sdlc-`) |
 | --- | --- |
 | Languages | `javascript`, `typescript`, `python`, `java`, `csharp`, `cpp`, `c`, `rust`, `go`, `php`, `kotlin`, `html-css`, `shell` |
-| Frontend | `react`, `nextjs`, `angular`, `vue`, `svelte` |
+| Frontend and mobile | `flutter`, `react`, `nextjs`, `angular`, `vue`, `svelte` |
 | Backend | `nodejs`, `fastapi`, `django`, `flask`, `spring-boot`, `aspnet`, `laravel`, `wordpress` |
 | Data and design | `database`, `system-designer`, `api-designer`, `ai-engineer` (and `architect` above) |
 
@@ -31,6 +31,8 @@ The languages and frameworks follow the top 15 of each in the
 `database`, Bash and PowerShell by `shell`, jQuery by `javascript`, Express by `nodejs` and ASP.NET by `aspnet`.
 
 ## Combining them
+For a whole ticket, use `/sdlc-job`: [the team and the delivery gate](TEAM.md).
+
 - One coordinator owns the result. Only `sdlc-lead` hands work to other agents, and only in tools that can run
   agents; elsewhere you select the specialist yourself.
 - Let one agent change files at a time.

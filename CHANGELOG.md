@@ -6,8 +6,13 @@
   documents in `docs/baseline/`, written on first use and updated as the code changes.
 - Plan first: `sdlc-factory go` and `revise`, `--auto-approve`, and a richer plan template.
 - `/sdlc-baseline` command.
-- 30 specialist agents for languages, frameworks, databases, system design, API design and AI features.
+- 31 specialist agents for languages, frameworks, databases, system design, API design and AI features.
 - `sdlc-lead` lists the specialists and how to hand work to them.
+- `/sdlc-job`: a team protocol with acceptance criteria, a written contract and an independent review loop.
+- Delivery gate (`sdlc-factory-install gate check`): runs the build and tests, refuses open findings, weakened tests
+  and secrets, and writes a review pack. `gate outcome` and `gate stats` record how often work is accepted as it is.
+- Flutter specialist; reviewer checklists for Spring Boot, Java, Python, FastAPI, Next.js, React and TypeScript.
+- `examples/gate-workflow.yml` and `docs/TEAM.md`.
 ### Changed
 - Plans are rejected when a code change does not depend on discovery, or `devsecops` is not the last step.
   Handoffs must follow the same rules, and a pending `devsecops` step waits for them.

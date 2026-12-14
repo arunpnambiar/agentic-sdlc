@@ -1,0 +1,43 @@
+# Copy to .github/workflows/delivery-gate.yml in YOUR application repository. No API key is needed.
+# Then require the "gate" check on your main branch, and require a person's review of .github/ and
+# tasks/gates.json (CODEOWNERS): a pull request can otherwise edit this file.
+name: delivery gate
+# Never use pull_request_target here: this job runs the pull request's own code.
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  # Runs on every pull request, so each one needs a job file (tasks/jobs/<job>.json).
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-node@v5
+        with: { node-version: "22" }
+
+      # Set up your stack and install its dependencies; the gate runs the build and tests but installs nothing.
+      # - run: npm ci
+      # - uses: actions/setup-java@v5
+      #   with: { distribution: temurin, java-version: "21" }
+      # - uses: subosito/flutter-action@v2
+      # - run: flutter pub get
+      # - uses: actions/setup-python@v6
+      #   with: { python-version: "3.13" }
+      # - run: pip install -e ".[dev]"
+
+      # Replace COMMIT_SHA with the factory commit you trust. Until you do, this step fails.
+      - name: gate check
+        env:
+          BASE: ${{ github.base_ref }}
+        run: npx -y --allow-git=root "github:arunpnambiar/agentic-sdlc#COMMIT_SHA" gate check --base "origin/$BASE"
+
+      - name: show the review pack
+        if: always()
+        env:
+          BASE: ${{ github.base_ref }}
+        run: |
+          { git diff --name-only "origin/$BASE" -- tasks/jobs; git ls-files --others --exclude-standard tasks/jobs; } |
+            grep '\.review\.md$' | sort -u | xargs -r cat >> "$GITHUB_STEP_SUMMARY" || true

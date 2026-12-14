@@ -73,6 +73,14 @@ test("the team protocol is installed with the gate command filled in", () => {
   assert.ok(commands.some((c) => c.file === "sdlc-job.toml"));
 });
 
+test("the example gate workflow is valid and fails closed until pinned", () => {
+  const workflow = parse(fs.readFileSync(path.join(ROOT, "examples/gate-workflow.yml"), "utf8"));
+  assert.deepEqual(workflow.permissions, { contents: "read" });
+  assert.ok("pull_request" in workflow.on && !("pull_request_target" in workflow.on));
+  const run = workflow.jobs.gate.steps.find((step) => step.name === "gate check").run;
+  assert.match(run, /#COMMIT_SHA" gate check --base/);
+});
+
 test("one command installs every tool and can be re-run", (t) => {
   const dir = sandbox(t);
   assert.equal(install([], dir).code, 0);

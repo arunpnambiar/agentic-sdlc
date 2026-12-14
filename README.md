@@ -29,8 +29,9 @@ The engine enforces this. In coding tools it is an instruction to the model.
 
 ## Autonomous SDLC Agent Team
 
-One lead, `sdlc-lead`, and 42 specialists. You give the lead a job. It picks the workflow, writes a plan, waits
-for your approval, hands work to the specialists and checks each result.
+One lead, `sdlc-lead`, and 43 specialists. You give the team a ticket. The lead agrees acceptance criteria and a
+plan with you, specialists build it, a reviewer in a fresh context sends findings back, and a **delivery gate** checks
+the result before you review it. Details: **[docs/TEAM.md](docs/TEAM.md)**.
 
 | Group | Agents (all start with `sdlc-`) |
 | --- | --- |
@@ -40,7 +41,7 @@ for your approval, hands work to the specialists and checks each result.
 | Check | `reviewer`, `tester`, `security-auditor`, `performance-auditor`, `accessibility-auditor` |
 | Ship and support | `devops`, `documenter`, `incident-responder` |
 | Languages | `javascript`, `typescript`, `python`, `java`, `csharp`, `cpp`, `c`, `rust`, `go`, `php`, `kotlin`, `html-css`, `shell` |
-| Frameworks | `react`, `nextjs`, `angular`, `vue`, `svelte`, `nodejs`, `fastapi`, `django`, `flask`, `spring-boot`, `aspnet`, `laravel`, `wordpress` |
+| Frameworks | `flutter`, `react`, `nextjs`, `angular`, `vue`, `svelte`, `nodejs`, `fastapi`, `django`, `flask`, `spring-boot`, `aspnet`, `laravel`, `wordpress` |
 
 [Which agent to use](docs/AGENTS.md). Agents are installed for GitHub Copilot, Claude Code, Codex, Cursor and
 Antigravity. You need Node.js 18.3+ and git.
@@ -96,17 +97,17 @@ Paste into the chat (in Codex, type `$sdlc-baseline`):
 It reads the code and writes the architecture, API, data model, business logic and module notes to
 `docs/baseline/`.
 
-### Step 4: give the lead a job
+### Step 4: give the team a ticket
 
-In VS Code, pick `sdlc-lead` in the agent list first. In other tools, name it in your message:
+In VS Code, pick `sdlc-lead` in the agent list first. Then (in Codex, type `$sdlc-job`):
 
 ```text
-Use the sdlc-lead agent to add saved cards to checkout. Show me the plan first.
+/sdlc-job add saved cards to checkout
 ```
 
 ### Step 5: read the plan, then revise it or approve it
 
-The plan is in `tasks/plan.md`. Ask for changes as often as you like:
+You get acceptance criteria and `tasks/plan.md`. Ask for changes as often as you like:
 
 ```text
 Revise the plan: also handle an expired card.
@@ -118,15 +119,26 @@ No code should change until you approve:
 I approve the plan. Set it to Status: approved and implement it.
 ```
 
-### Step 6: review before you merge
+### Step 6: review, then record what you decided
 
-```text
-/sdlc-review
+The team finishes by running the gate. You can run it yourself:
+
+```bash
+npx -y --allow-git=root github:arunpnambiar/agentic-sdlc gate check
 ```
 
-```text
-/sdlc-ship
+Read `tasks/jobs/<job>.review.md` first: it lists what needs your attention and the riskiest files. After the review,
+record the result, which over time shows how much of the team's work you accept as it is:
+
+```bash
+npx -y --allow-git=root github:arunpnambiar/agentic-sdlc gate outcome accepted --minutes 15
 ```
+
+```bash
+npx -y --allow-git=root github:arunpnambiar/agentic-sdlc gate stats
+```
+
+To require the gate on pull requests, or to hand over a GitHub issue to Copilot, see [docs/TEAM.md](docs/TEAM.md).
 
 ### Ask one specialist directly
 
@@ -146,9 +158,9 @@ Use the sdlc-database agent to check the indexes behind the order history query.
 Use the sdlc-security-auditor agent to review the login flow. Do not change code.
 ```
 
-In coding tools, plan-first is an instruction to the model, and the lead can only hand work to specialists if the
-tool can run agents (otherwise it tells you which one to select). The agents have not yet been tried inside these
-tools.
+In coding tools, plan-first and the review loop are instructions to the model; the gate is the part that runs as
+code. The lead can only hand work to specialists if the tool can run agents. The team protocol has not yet run a real
+ticket, so measure it before you rely on it.
 
 ### Run it from the terminal
 
@@ -217,7 +229,7 @@ Details, the GitHub Actions workflow and forking: **[docs/FORKING.md](docs/FORKI
 
 ![Install, then a proof run that fails on a missing test and passes once the test is added](docs/images/demo.gif)
 
-The commands in the recording. Install (today it reports 68 skills and workflows and 43 agents; the recording is
+The commands in the recording. Install (today it reports 69 skills and workflows and 44 agents; the recording is
 older):
 
 ```bash
@@ -394,6 +406,8 @@ copilot plugin install sdlc-factory@agentic-sdlc
   test changes, secrets are refused. Checks that need the engine's tool log are reported as unverifiable
   elsewhere, never as passed.
 - **It learns in files you own.** Record a correction once and it travels with the skill ([how](docs/DELEGATION_LOOP.md)).
+- **A gate outside the model.** Builds, tests, open findings, skipped tests and secrets are checked by code, on
+  your machine or in CI ([how](docs/TEAM.md#what-the-gate-checks)).
 - **An optional engine.** Plans a DAG of skills, gates every tool call through a least-privilege policy and
   rolls back changes that fail verification.
 - **Optional safety hooks**, written in Node rather than bash ([hooks](docs/HOOKS.md)).
@@ -407,6 +421,7 @@ copilot plugin install sdlc-factory@agentic-sdlc
 | `/sdlc-spec` | Write the specification first |
 | `/sdlc-plan` | Break the spec into tasks |
 | `/sdlc-baseline` | Reverse engineer and document this repository |
+| `/sdlc-job` | Deliver a ticket with the agent team |
 | `/sdlc-build` | Build the plan in verified slices |
 | `/sdlc-test` | Prove it works with tests |
 | `/sdlc-debug` | Find and fix the root cause |
@@ -553,6 +568,8 @@ whoever approves (UI, Slack, Jira) writes the decision.
 Be aware before you rely on this:
 
 - **The 26 skills added in 0.2 have not been run with a live model.** Structure, routing and proof wiring are tested.
+- **The agent team has not yet run a real ticket.** The delivery gate is tested on Node and Flutter projects; its
+  Java, Python, Go, Rust and .NET commands have not been run.
 - **Not yet run against live remote MCP servers or a live LLM.** Tests use a stdio fixture server, in-process servers and a scripted model provider.
 - **Per-tool names in `config/policy.yaml` are unconfirmed** for several vendors. Unknown tools fail safe to *write + approval*. Run `sdlc-factory tools` to verify them with your tokens.
 - **Grafana service-account env var name is unverified**; check the vendor docs.
