@@ -118,13 +118,27 @@ sdlc-factory start /path/to/your/app --kind discovery
 Your checkout is not modified: changes land on a `factory/<run-id>` branch in a separate git worktree.
 The factory runs your project's build and test commands, so only point it at code you trust.
 
+### Plan first
+A run that changes code stops at its plan with exit code 3 and prints the plan file. Then:
+
+```bash
+sdlc-factory revise <run-id> --feedback "..."   # design and planning steps run again
+sdlc-factory go <run-id>                        # approve and implement
+```
+
+Run these from the same folder. `--interactive` does the same in one session; `--auto-approve` skips the stop.
+The first run also writes `docs/baseline/` on the run's branch: merge it, or the next run writes it again.
+
+In GitHub Actions the runner keeps no state, so read the plan in the job summary and start the workflow again
+with `auto-approve` on. That second run makes its own plan.
+
 ## What you can ask for
 
 | `--kind` | What it does | Changes code? | Needs Context7 |
 | --- | --- | --- | --- |
-| `discovery` | Reverse engineer the repository, then propose an architecture | No | No |
+| `discovery` | Reverse engineer the repository, then propose an architecture | Docs only | No |
 | `document` | Reverse engineer, then write onboarding and architecture docs | Docs only | No |
-| `performance` | Reverse engineer, then locate likely hotspots | No | No |
+| `performance` | Reverse engineer, then locate likely hotspots | Docs only | No |
 | `upgrade` | Map versions, research targets, upgrade, review, propose a PR | Yes | **Yes** |
 | `feature` | Research, design, implement, review, test, propose a PR | Yes | **Yes** |
 | `bugfix` | Locate, fix with a regression test, propose a PR | Yes | No |
@@ -163,7 +177,8 @@ approval, which a non-interactive run denies. Review [`config/policy.yaml`](../c
   [the delegation loop](DELEGATION_LOOP.md).
 - **A new skill:** copy a folder in `skills/`, change `skill.yaml`, schemas and the playbook, then add a
   step to `TEMPLATES` in `src/sdlc_factory/core/planner.py` if a workflow should use it.
-- **Selectable agents and workflow descriptions:** edit `skills/_orchestrator/plugin.yaml`. A new kind in
+- **Selectable agents and workflow descriptions:** edit `skills/_orchestrator/plugin.yaml`, and add a
+  specialist's rules and example as `skills/_orchestrator/agents/<name>.md`. A new kind in
   `TEMPLATES` needs an entry there.
 - **Your installer:** set `repository.url` in `package.json` to your fork, run `npm install` once, then
   `npm run plugin` after any change above and commit the result. Your team runs

@@ -2,6 +2,8 @@
 #
 # workflows: one per kind in TEMPLATES (src/sdlc_factory/core/planner.py), which supplies the steps.
 # agents:    roles a user can select in their coding tool. `skills` lists folder names in skills/.
+#            agents/<name>.md is added to that agent's instructions. `group` makes an agent a specialist
+#            (it needs a file there), and `team: true` lists every specialist in that agent.
 
 workflows:
   discovery:
@@ -47,6 +49,7 @@ commands:
   interview: { title: Interview me about what to build, run: [requirements-interview] }
   spec: { title: Write the specification first, run: [specification] }
   plan: { title: Break the spec into tasks, run: [task-planning] }
+  baseline: { title: Reverse engineer and document this repository, run: [reverse-engineering, baseline-docs] }
   build:
     title: Build the plan in verified slices
     run: [incremental-delivery, test-driven-development]
@@ -70,11 +73,12 @@ agents:
       Work out which kind of job the user is asking for, follow the matching workflow skill, and report
       after each step. If the job fits no workflow, say so and propose the skills you would use.
     workflows: all
+    team: true
     skills: [skill-routing, context-engineering, quality-constraints]
   sdlc-reverse-engineer:
     description: Maps an existing codebase with file and line evidence. Does not change code.
     instructions: Explain how the system works from what you read. Do not change code.
-    skills: [reverse-engineering, docs-research]
+    skills: [reverse-engineering, baseline-docs, docs-research]
   sdlc-architect:
     description: Designs target architecture and low-level design, with decisions recorded. Does not change code.
     instructions: Produce designs and decision records grounded in the existing code. Do not change code.
@@ -103,7 +107,7 @@ agents:
   sdlc-documenter:
     description: Writes onboarding and architecture documents backed by code evidence.
     instructions: State only what the code supports. List what you could not confirm.
-    skills: [reverse-engineering, documentation]
+    skills: [reverse-engineering, baseline-docs, documentation]
     workflows: [document]
   sdlc-incident-responder:
     description: Triages errors and alerts, finds the likely cause and specifies a regression test.
@@ -122,3 +126,153 @@ agents:
     description: Audits an interface against WCAG 2.2 AA and ranks findings by who is blocked.
     instructions: An automated scan is not a pass. Say which manual checks you could not do.
     skills: [accessibility]
+  sdlc-javascript:
+    group: language
+    description: "JavaScript and jQuery specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [code-generation, test-driven-development, debugging, code-review]
+  sdlc-typescript:
+    group: language
+    description: "TypeScript specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [code-generation, test-driven-development, debugging, code-review]
+  sdlc-python:
+    group: language
+    description: "Python specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [code-generation, test-driven-development, debugging, code-review]
+  sdlc-java:
+    group: language
+    description: "Java specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [code-generation, test-driven-development, debugging, code-review]
+  sdlc-csharp:
+    group: language
+    description: "C# specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [code-generation, test-driven-development, debugging, code-review]
+  sdlc-cpp:
+    group: language
+    description: "C++ specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [code-generation, test-driven-development, debugging, code-review]
+  sdlc-c:
+    group: language
+    description: "C specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [code-generation, test-driven-development, debugging, code-review]
+  sdlc-rust:
+    group: language
+    description: "Rust specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [code-generation, test-driven-development, debugging, code-review]
+  sdlc-go:
+    group: language
+    description: "Go specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [code-generation, test-driven-development, debugging, code-review]
+  sdlc-php:
+    group: language
+    description: "PHP specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [code-generation, test-driven-development, debugging, code-review]
+  sdlc-kotlin:
+    group: language
+    description: "Kotlin and Android specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [code-generation, test-driven-development, debugging, code-review]
+  sdlc-html-css:
+    group: language
+    description: "HTML and CSS specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [code-generation, test-driven-development, debugging, code-review]
+  sdlc-shell:
+    group: language
+    description: "Bash and PowerShell specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [code-generation, test-driven-development, debugging, code-review]
+  sdlc-react:
+    group: framework
+    description: "React specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [frontend-engineering, test-driven-development, debugging, accessibility, code-review]
+  sdlc-nextjs:
+    group: framework
+    description: "Next.js specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [frontend-engineering, test-driven-development, debugging, accessibility, code-review]
+  sdlc-angular:
+    group: framework
+    description: "Angular and AngularJS specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [frontend-engineering, test-driven-development, debugging, accessibility, code-review]
+  sdlc-vue:
+    group: framework
+    description: "Vue.js specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [frontend-engineering, test-driven-development, debugging, accessibility, code-review]
+  sdlc-svelte:
+    group: framework
+    description: "Svelte and SvelteKit specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [frontend-engineering, test-driven-development, debugging, accessibility, code-review]
+  sdlc-nodejs:
+    group: framework
+    description: "Node.js and Express specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [code-generation, api-design, test-driven-development, debugging, security-hardening]
+  sdlc-fastapi:
+    group: framework
+    description: "FastAPI specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [code-generation, api-design, test-driven-development, debugging, security-hardening]
+  sdlc-django:
+    group: framework
+    description: "Django specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [code-generation, api-design, test-driven-development, debugging, security-hardening]
+  sdlc-flask:
+    group: framework
+    description: "Flask specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [code-generation, api-design, test-driven-development, debugging, security-hardening]
+  sdlc-spring-boot:
+    group: framework
+    description: "Spring Boot specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [code-generation, api-design, test-driven-development, debugging, security-hardening]
+  sdlc-aspnet:
+    group: framework
+    description: "ASP.NET Core and ASP.NET specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [code-generation, api-design, test-driven-development, debugging, security-hardening]
+  sdlc-laravel:
+    group: framework
+    description: "Laravel specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [code-generation, api-design, test-driven-development, debugging, security-hardening]
+  sdlc-wordpress:
+    group: framework
+    description: "WordPress specialist. Builds, fixes and reviews code with tests."
+    instructions: "Stay within your speciality and say when a task needs another specialist."
+    skills: [code-generation, api-design, test-driven-development, debugging, security-hardening]
+  sdlc-database:
+    group: design
+    description: "Database specialist for SQL and NoSQL schemas, queries, indexes and migrations."
+    instructions: "Never change shared or production data without the user's approval."
+    skills: [database-migration, performance-analysis, performance-optimization, code-review]
+  sdlc-system-designer:
+    group: design
+    description: "Designs distributed systems, data flow, capacity and failure handling. Does not change code."
+    instructions: "Produce designs grounded in stated requirements. Do not change code."
+    skills: [system-design, system-architecture, resilience, observability]
+  sdlc-api-designer:
+    group: design
+    description: "Designs API contracts and checks them for compatibility."
+    instructions: "Agree the contract before any implementation."
+    skills: [api-design, deprecation-migration, docs-research]
+  sdlc-ai-engineer:
+    group: design
+    description: "Builds features that use language models, with evaluations and safety limits."
+    instructions: "Measure quality with evaluations before claiming it."
+    skills: [ai-feature-engineering, test-strategy, security-hardening, observability]

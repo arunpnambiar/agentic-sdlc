@@ -4,14 +4,17 @@ Run lifecycle
   1. Isolate   : per-run git worktree on branch ``factory/<run_id>``
   2. Detect    : StackDetector -> StackProfile (low confidence => AWAITING_HUMAN, no guessing)
   3. Conventions: resolve a ConventionPack per component
-  4. Plan      : Planner -> validated DAG (persisted)
+  4. Plan      : Planner -> validated DAG (persisted). If the repository has no current baseline in
+                 docs/baseline/, a step that writes it is put right after discovery
   5. Execute   : ready steps in waves - read-only skills in parallel, code-writing skills serialized
                  (one worktree); each code step: checkpoint -> skill -> verify -> refine (bounded)
                  -> success checkpoint, or rollback to the pre-step checkpoint. Every step also runs
                  its playbook's proof checks; more than two failures on the first pass stops the step
                  as a process fault (fix the playbook, not the output)
-  6. Handoffs  : skills may request follow-up skills (manifest allow-list + global step cap)
-  7. Persist   : every transition saved with CAS => any replica can resume the run
+  6. Approve   : no step changes code until a person approves it. Read-only and document-only steps run
+                 first, then the run waits (AWAITING_HUMAN) to be approved or sent back with comments
+  7. Handoffs  : skills may request follow-up skills (manifest allow-list + global step cap)
+  8. Persist   : every transition saved with CAS => any replica can resume the run
 """
 
 from __future__ import annotations
@@ -22,8 +25,17 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from sdlc_factory.core.baseline import BASELINE_SKILL, add_baseline, baseline_params, stamp_index
 from sdlc_factory.core.errors import FactoryError, HandoffRejectedError
-from sdlc_factory.core.planner import Planner, ensure_valid, task_inputs
+from sdlc_factory.core.planner import (
+    NO_APPROVAL_SKILLS,
+    REVISABLE_SKILLS,
+    SHIP_SKILL,
+    Planner,
+    ensure_valid,
+    task_inputs,
+    validate_plan,
+)
 from sdlc_factory.core.state import (
     TERMINAL_STEP,
     Attempt,
@@ -35,8 +47,8 @@ from sdlc_factory.core.state import (
 )
 from sdlc_factory.guardrails.hallucination import evidence_findings
 from sdlc_factory.guardrails.proof import ProofContext, ProofReport, run_proof
-from sdlc_factory.guardrails.rollback import GitWorkspace
-from sdlc_factory.guardrails.verification import Verifier
+from sdlc_factory.guardrails.rollback import GitWorkspace, rev_parse
+from sdlc_factory.guardrails.verification import Verifier, is_document
 from sdlc_factory.llm.provider import LLMProvider
 from sdlc_factory.mcp.config import MCPConfig
 from sdlc_factory.mcp.gateway import MCPGateway, ToolRouter
@@ -60,6 +72,8 @@ class OrchestratorSettings:
     max_steps: int = 24
     min_stack_confidence: float = 0.5
     fail_fast: bool = True
+    require_plan_approval: bool = True
+    require_baseline: bool = True
 
 
 def workspace_policy(environment: Environment) -> PolicyEngine:
@@ -125,6 +139,58 @@ class Orchestrator:
                 await self._persist(state)
                 return state
 
+    async def approve_plan(self, run_id: str) -> RunState:
+        """Allow the code steps the person was shown, then carry on."""
+        state = await self._load_waiting(run_id)
+        if await rev_parse(Path(state.request.repo_path), state.request.base_ref) != state.base_commit:
+            raise FactoryError("the repository has moved since this plan was made: start a new run")
+        state.approved_steps += state.artifacts.pop("awaiting_approval")
+        await self._persist(state)
+        return await self.resume(run_id)
+
+    async def revise_plan(self, run_id: str, feedback: str) -> RunState:
+        """Re-run the design and planning steps with the reviewer's comments, then wait again."""
+        state = await self._load_waiting(run_id)
+        redo = {s.id for s in state.plan if s.skill in REVISABLE_SKILLS and s.status is StepStatus.SUCCEEDED}
+        if not redo:
+            raise FactoryError("this plan has no design or planning step: start a new run with a fuller description")
+        safe = [s for s in state.plan if s.status is StepStatus.SUCCEEDED and not self._changes_code(s)]
+        while more := {s.id for s in safe if redo & set(s.depends_on)} - redo:
+            redo |= more
+        for s in state.plan:
+            if s.id in redo:
+                s.status, s.output = StepStatus.PENDING, None
+        done = {s.id for s in state.plan if s.status is StepStatus.SUCCEEDED}
+        state.approved_steps = [i for i in state.approved_steps if i in done]
+        state.plan_feedback.append(feedback)
+        state.artifacts.pop("awaiting_approval")
+        await self._persist(state)
+        return await self.resume(run_id)
+
+    async def _load_waiting(self, run_id: str) -> RunState:
+        state = await self.store.load(run_id)
+        if state is None:
+            raise FactoryError(f"unknown run {run_id}")
+        if state.status is not RunStatus.AWAITING_HUMAN or not state.artifacts.get("awaiting_approval"):
+            raise FactoryError(f"run {run_id} is not waiting for a plan to be approved")
+        return state
+
+    def _changes_code(self, step: PlanStep) -> bool:
+        return self.registry.get(step.skill).writes_code and step.skill not in NO_APPROVAL_SKILLS
+
+    def _needs_approval(self, state: RunState, step: PlanStep) -> bool:
+        if not self.settings.require_plan_approval or step.id in state.approved_steps:
+            return False
+        return self._changes_code(step)
+
+    def _waiting_for_approval(self, state: RunState) -> list[str]:
+        """Every unapproved code step, once nothing else is able to run."""
+        if any(s.status is StepStatus.FAILED for s in state.plan):
+            return []
+        if not any(self._needs_approval(state, s) for s in state.ready_steps()):
+            return []
+        return [s.id for s in state.plan if s.status is StepStatus.PENDING and self._needs_approval(state, s)]
+
     # ---- driver --------------------------------------------------------------------------------
     async def _drive(self, state: RunState) -> RunState:
         if state.status in {RunStatus.SUCCEEDED, RunStatus.FAILED, RunStatus.CANCELLED}:
@@ -134,6 +200,7 @@ class Orchestrator:
             Path(state.request.repo_path), state.run_id, state.request.base_ref, self.settings.worktrees_dir
         )
         state.workspace, state.branch = str(ws.path), ws.branch
+        state.base_commit = state.base_commit or ws.base_sha
         await self._persist(state)
 
         if state.stack is None:
@@ -161,7 +228,11 @@ class Orchestrator:
 
         if not state.plan:
             steps, rationale = await self.planner.plan(state, self.registry)
-            ensure_valid(steps, self.registry, self.settings.max_steps)
+            ensure_valid(steps, self.registry, self.settings.max_steps, state.request.kind)
+            wanted = self.settings.require_baseline and all(s.skill != BASELINE_SKILL for s in steps)
+            if wanted and (params := await baseline_params(ws)) is not None:
+                steps = add_baseline(steps, state, params)
+                ensure_valid(steps, self.registry, self.settings.max_steps, state.request.kind)
             state.plan, state.plan_rationale = steps, rationale
             log.info("plan_created", steps=[f"{s.id}:{s.skill}" for s in steps], rationale=rationale)
             await self._persist(state)
@@ -177,7 +248,13 @@ class Orchestrator:
             await self._execute_dag(state, ws, runner, targets, changed)
 
         failed = [s for s in state.plan if s.status is StepStatus.FAILED]
-        state.status = RunStatus.FAILED if failed else RunStatus.SUCCEEDED
+        waiting = self._waiting_for_approval(state)
+        if waiting:
+            state.status = RunStatus.AWAITING_HUMAN
+            state.artifacts["awaiting_approval"] = waiting
+        else:
+            state.status = RunStatus.FAILED if failed else RunStatus.SUCCEEDED
+            state.artifacts.pop("awaiting_approval", None)
         with contextlib.suppress(FactoryError):
             state.artifacts["diff_stat"] = await ws.diff_stat()
         await self._persist(state)
@@ -196,7 +273,7 @@ class Orchestrator:
         while True:
             if self.settings.fail_fast and any(s.status is StepStatus.FAILED for s in state.plan):
                 break
-            ready = state.ready_steps()
+            ready = [s for s in state.ready_steps() if not self._needs_approval(state, s)]
             if not ready:
                 break
             readers = [s for s in ready if not self.registry.get(s.skill).writes_code]
@@ -211,8 +288,9 @@ class Orchestrator:
                 for step in wave:
                     tg.create_task(run(step))
 
+        waiting = self._waiting_for_approval(state)
         for s in state.plan:  # anything left un-runnable is skipped, with the reason recorded
-            if s.status is StepStatus.PENDING:
+            if s.status is StepStatus.PENDING and not waiting:
                 s.status = StepStatus.SKIPPED
         await self._persist(state)
 
@@ -253,6 +331,7 @@ class Orchestrator:
                     conventions="\n\n".join(p.prompt_block() for _, p in targets),
                     upstream=state.outputs_for(step),
                     feedback=feedback,
+                    revisions=state.plan_feedback if skill.id in REVISABLE_SKILLS else [],
                 )
                 try:
                     result = await runner.run(inv)
@@ -281,6 +360,11 @@ class Orchestrator:
                         break
                     if not report.passed:
                         problems.append(report.feedback())
+                    # Only skills exempt from approval get here unapproved: make sure they earned it.
+                    unapproved = self.settings.require_plan_approval and step.id not in state.approved_steps
+                    if unapproved and (code := sorted(f for f in actual if not is_document(f))):
+                        listed = "\n".join(code[:20])
+                        problems.append(f"Before the plan is approved only documents may change, not:\n{listed}")
                 elif "evidence_exists" in skill.verification:
                     bogus = evidence_findings(result.output, ws.path)
                     verification = {"passed": not bogus, "evidence": bogus}
@@ -308,6 +392,9 @@ class Orchestrator:
                     await self._persist(state)
                     continue
 
+                if skill.id == BASELINE_SKILL and state.base_commit:
+                    pending = [str(p) for p in result.output.get("pending_modules", [])]
+                    stamp_index(ws.path, state.base_commit, pending)
                 if skill.writes_code:
                     attempt.checkpoint = await ws.checkpoint(f"{step.id} verified (attempt {n})")
                 attempt.outcome = "succeeded"
@@ -376,16 +463,30 @@ class Orchestrator:
         if any(s.id == new_id for s in state.plan):
             return  # idempotent on resume
         goal = str(h.get("reason", f"handoff from {step.id}"))[:500]
-        state.plan.append(
-            PlanStep(
-                id=new_id,
-                skill=target,
-                goal=goal,
-                depends_on=[step.id],
-                spawned_by=step.id,
-                inputs=task_inputs(state, goal, h.get("params") or {}),
-            )
+        new = PlanStep(
+            id=new_id,
+            skill=target,
+            goal=goal,
+            depends_on=[step.id],
+            spawned_by=step.id,
+            inputs=task_inputs(state, goal, h.get("params") or {}),
         )
+        # A follow-up must obey the same ordering rules as the plan: devsecops stays last.
+        ship = next((s for s in state.plan if s.skill == SHIP_SKILL), None)
+        candidate = [*state.plan, new]
+        if target == SHIP_SKILL:
+            new.depends_on = [s.id for s in state.plan]
+        elif ship is not None:
+            if ship.status is not StepStatus.PENDING:
+                raise HandoffRejectedError(f"'{target}' cannot be added after {SHIP_SKILL} has started")
+            waits = ship.model_copy(update={"depends_on": [*ship.depends_on, new_id]})
+            candidate = [waits if s is ship else s for s in candidate]
+        errors = validate_plan(candidate, self.registry, max_steps=self.settings.max_steps, kind=state.request.kind)
+        if errors:
+            raise HandoffRejectedError("; ".join(errors))
+        if ship is not None and target != SHIP_SKILL:
+            ship.depends_on = [*ship.depends_on, new_id]
+        state.plan.append(new)
         log.info("handoff_added", from_step=step.id, to=target)
 
     async def _persist(self, state: RunState) -> None:

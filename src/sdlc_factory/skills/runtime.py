@@ -89,6 +89,7 @@ class SkillInvocation:
     conventions: str
     upstream: dict[str, Any] = field(default_factory=dict)
     feedback: list[str] = field(default_factory=list)
+    revisions: list[str] = field(default_factory=list)  # from the person reviewing the plan
 
 
 @dataclass(slots=True)
@@ -171,6 +172,9 @@ class SkillRunner:
         if inv.upstream:
             body["upstream_outputs"] = inv.upstream
         text = "Task for this step (JSON):\n" + json.dumps(body, indent=2, default=str)
+        if inv.revisions:
+            text += "\n\nThe person reviewing the plan asked for these changes. Apply them:\n- "
+            text += "\n- ".join(inv.revisions)
         if inv.feedback:
             text += (
                 "\n\nPREVIOUS ATTEMPT FAILED VERIFICATION. Fix the root cause; do not weaken tests or "

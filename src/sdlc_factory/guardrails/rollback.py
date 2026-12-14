@@ -29,6 +29,10 @@ async def _git(cwd: Path, *args: str) -> str:
     return out.decode().strip()
 
 
+async def rev_parse(repo: Path, ref: str) -> str:
+    return await _git(repo, "rev-parse", ref)
+
+
 def _read_text(path: Path) -> str:
     return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
 

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import fnmatch
 import json
+import os
 import re
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -25,6 +26,11 @@ Verdict = tuple[Status, str]
 
 _REF = re.compile(r"^([^\s:]+)(?::(\d+)(?:-(\d+))?)?$")
 _SOURCE = re.compile(r"\.(py|js|jsx|ts|tsx|mjs|cjs|java|kt|go|rs|cs|rb|php)$")
+_CODE = re.compile(r"\.(py|js|jsx|ts|tsx|mjs|cjs|java|kt|go|rs|cs|rb|php|c|cc|cpp|h|hpp|swift|scala|vue|svelte|dart)$")
+_NOT_OURS = frozenset(
+    ".git .factory .sdlc .venv venv node_modules vendor third_party dist build target out bin obj coverage "
+    ".next __pycache__".split()
+)
 _TEST = re.compile(r"(^|/)(tests?|__tests__|e2e|specs?)/|(^|/)test_|(_test|\.test|\.spec)\.|Tests?\.(java|kt|cs)$")
 _MD_LINK = re.compile(r"\[[^\]]*\]\(([^)\s]+)\)")
 _SECRETS = re.compile(
@@ -317,6 +323,58 @@ def _handoffs_allowed(_: ProofCheck, ctx: ProofContext) -> Verdict:
     return _all_ok(len(targets), "handoffs", [t for t in targets if t not in ctx.allowed_handoffs], "not allow-listed")
 
 
+def _files_present(check: ProofCheck, ctx: ProofContext) -> Verdict:
+    paths = (check.paths or "").split("|")
+    bad = [p for p in paths if not (ctx.root / p).is_file()]
+    return _all_ok(len(paths), "required files", bad, "missing")
+
+
+def _code_files(root: Path) -> set[str]:
+    found: set[str] = set()
+    for folder, dirs, names in os.walk(root):
+        dirs[:] = [d for d in dirs if d not in _NOT_OURS]
+        for name in names:
+            rel = (Path(folder) / name).relative_to(root).as_posix()
+            if _CODE.search(rel) and not _TEST.search(rel):
+                found.add(rel)
+    return found
+
+
+def _under(path: str, folder: str) -> bool:
+    folder = _norm(folder).rstrip("/")
+    return folder in ("", ".") or path == folder or path.startswith(folder + "/")
+
+
+def _source_files_listed(_: ProofCheck, ctx: ProofContext) -> Verdict:
+    """A first baseline covers the whole repository; an update covers the code files that changed."""
+    params = ctx.inputs.get("params", {})
+    listed = {_norm(str(f)) for f in pluck(ctx.output, "modules[].files[]")}
+    pending = [str(p) for p in pluck(ctx.output, "pending_modules[]")]
+    code = _code_files(ctx.root)
+    first = not params.get("since_commit")
+    if first and code and not listed:
+        return "fail", "no module was documented"
+    wanted = code if first else code & {_norm(str(p)) for p in params.get("changed_files", [])}
+    bad = sorted(p for p in wanted - listed if not any(_under(p, folder) for folder in pending))
+    return _all_ok(len(wanted), "source files", bad, "in no documented or pending module")
+
+
+def _symbols_documented(_: ProofCheck, ctx: ProofContext) -> Verdict:
+    total = 0
+    bad: list[str] = []
+    for module in pluck(ctx.output, "modules[]"):
+        document = _read(ctx.root, str(module.get("document", ""))).replace("\\_", "_")
+        for symbol in module.get("symbols", []):
+            source = _read(ctx.root, str(symbol.get("file", "")))
+            for name in [str(symbol.get("name", "")), *map(str, symbol.get("methods", []))]:
+                total += 1
+                if name not in source:
+                    bad.append(f"{name} is not in {symbol.get('file')}")
+                elif name not in document:
+                    bad.append(f"{name} is not in {module.get('document')}")
+    return _all_ok(total, "symbols", bad, "undocumented or invented")
+
+
 CHECKS: dict[str, Callable[[ProofCheck, ProofContext], Verdict]] = {
     "citations_fetched": _citations_fetched,
     "evidence_resolves": _evidence_resolves,
@@ -338,6 +396,9 @@ CHECKS: dict[str, Callable[[ProofCheck, ProofContext], Verdict]] = {
     "markdown_links_resolve": _markdown_links_resolve,
     "no_secrets": _no_secrets,
     "handoffs_allowed": _handoffs_allowed,
+    "files_present": _files_present,
+    "source_files_listed": _source_files_listed,
+    "symbols_documented": _symbols_documented,
 }
 
 

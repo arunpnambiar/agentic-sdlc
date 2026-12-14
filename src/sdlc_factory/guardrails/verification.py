@@ -70,6 +70,9 @@ class Verifier:
             )
             if findings:
                 return VerificationReport(passed=False, gates=gates)
+            # Prose cannot break a build, and "format" gates would rewrite code the step never touched.
+            if changed and all(is_document(f) for f in changed):
+                return VerificationReport(passed=True, gates=gates)
 
             for comp, pack in touched:
                 cwd = workspace / comp.path
@@ -90,6 +93,11 @@ class Verifier:
                     if not res.ok and gate.required:
                         return VerificationReport(passed=False, gates=gates)
             return VerificationReport(passed=True, gates=gates)
+
+
+def is_document(path: str) -> bool:
+    """Prose only. `.txt` is excluded on purpose: requirements.txt and CMakeLists.txt change builds."""
+    return path.lower().endswith((".md", ".rst", ".adoc"))
 
 
 def _under(path: str, prefix: str) -> bool:

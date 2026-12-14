@@ -1,5 +1,7 @@
 # One Kubernetes Job per factory run: horizontal scale = N concurrent Jobs. The orchestrator persists
 # every transition, so a retried Job resumes the run (`run --resume <run_id>`).
+# A run stops at its plan (exit code 3) before changing code. Unattended Jobs that should implement need
+# "--auto-approve" in args; keep it off if a person has to read the plan first.
 # Playwright MCP runs as a native sidecar (K8s >= 1.29) on loopback; in this deployment override the
 # `playwright` entry of mcp.json with: {"type": "http", "url": "http://127.0.0.1:8931/mcp"}.
 apiVersion: batch/v1

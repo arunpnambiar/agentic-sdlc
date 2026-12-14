@@ -6,6 +6,7 @@ const context = [
   "vague idea -> sdlc-idea-refinement; unclear ask -> sdlc-requirements-interview; new work -> sdlc-specification",
   "then sdlc-task-planning; building -> sdlc-incremental-delivery; failure -> sdlc-debugging;",
   "before merge -> sdlc-code-review; before release -> sdlc-shipping-launch. When unsure -> sdlc-skill-routing.",
+  "No docs/baseline/ yet -> sdlc-baseline-docs first. Change code only under a plan the user approved (tasks/plan.md).",
 ].join("\n");
 
 process.stdout.write(`${JSON.stringify({ hookSpecificOutput: { hookEventName: "SessionStart", additionalContext: context } })}\n`);

@@ -122,7 +122,9 @@ def build(tmp_path: Path, registry, conventions, llm) -> tuple[Orchestrator, SQL
         store=store,
         shared_gateway=shared,
         conventions=conventions,
-        settings=OrchestratorSettings(worktrees_dir=tmp_path / "wt"),
+        settings=OrchestratorSettings(
+            worktrees_dir=tmp_path / "wt", require_plan_approval=False, require_baseline=False
+        ),
     )
     return orch, store
 

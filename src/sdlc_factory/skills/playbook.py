@@ -47,6 +47,9 @@ CheckType = Literal[
     "markdown_links_resolve",
     "no_secrets",
     "handoffs_allowed",
+    "files_present",
+    "source_files_listed",
+    "symbols_documented",
 ]
 
 _HEADING = re.compile(r"^## +(.+?) *$", re.M)

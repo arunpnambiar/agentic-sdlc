@@ -21,6 +21,17 @@ from sdlc_factory.skills.registry import SkillRegistry
 log = get_logger(__name__)
 StepSpec = tuple[str, str, str, list[str]]  # (id, skill, goal, depends_on)
 
+DISCOVERY_SKILL = "reverse-engineering"
+SHIP_SKILL = "devsecops"
+# These write requirements, specs and release decisions, not application code.
+DOCUMENT_ONLY_SKILLS = frozenset(
+    {"idea-refinement", "requirements-interview", "specification", "task-planning", "shipping-launch"}
+)
+# These may run before the plan is approved; the orchestrator checks that they only changed documents.
+NO_APPROVAL_SKILLS = DOCUMENT_ONLY_SKILLS | {"baseline-docs", "documentation"}
+# Re-run with the reviewer's comments when a plan is sent back.
+REVISABLE_SKILLS = frozenset({"system-architecture", "system-design", "task-planning"})
+
 TEMPLATES: dict[str, list[StepSpec]] = {
     "discovery": [
         ("discover", "reverse-engineering", "Map the codebase, data model and contracts", []),
@@ -30,7 +41,8 @@ TEMPLATES: dict[str, list[StepSpec]] = {
         ("discover", "reverse-engineering", "Map the impacted area of the codebase", []),
         ("research", "docs-research", "Ground APIs/versions for libraries in scope", ["discover"]),
         ("design", "system-design", "Low-level design aligned to acceptance criteria", ["discover", "research"]),
-        ("implement", "code-generation", "Implement the design incl. unit tests", ["design", "research"]),
+        ("plan", "task-planning", "Plan the change: approach, files, tests and risks", ["design"]),
+        ("implement", "code-generation", "Implement the design incl. unit tests", ["design", "research", "plan"]),
         ("review", "clean-design-review", "SOLID/clean-architecture review + fixes", ["implement"]),
         ("test-plan", "test-strategy", "Derive test plan from acceptance criteria", ["design"]),
         ("e2e", "playwright-automation", "Generate E2E/API automation", ["implement", "test-plan"]),
@@ -38,25 +50,29 @@ TEMPLATES: dict[str, list[StepSpec]] = {
     ],
     "bugfix": [
         ("discover", "reverse-engineering", "Locate the defect and its blast radius", []),
-        ("implement", "code-generation", "Fix root cause + regression test", ["discover"]),
+        ("plan", "task-planning", "Plan the change: approach, files, tests and risks", ["discover"]),
+        ("implement", "code-generation", "Fix root cause + regression test", ["discover", "plan"]),
         ("ship", "devsecops", "Scan and open PR", ["implement"]),
     ],
     "incident": [
         ("triage", "incident-triage", "Correlate errors/traces to code", []),
         ("discover", "reverse-engineering", "Inspect implicated code paths", ["triage"]),
-        ("implement", "code-generation", "Fix + regression test from the stack trace", ["triage", "discover"]),
+        ("plan", "task-planning", "Plan the change: approach, files, tests and risks", ["triage", "discover"]),
+        ("implement", "code-generation", "Fix + regression test from the stack trace", ["triage", "discover", "plan"]),
         ("ship", "devsecops", "Scan and open PR", ["implement"]),
     ],
     "tests": [
         ("discover", "reverse-engineering", "Map testable surface and contracts", []),
         ("test-plan", "test-strategy", "Risk-based test plan", ["discover"]),
-        ("e2e", "playwright-automation", "Generate automation suites", ["test-plan"]),
+        ("plan", "task-planning", "Plan the change: approach, files, tests and risks", ["test-plan"]),
+        ("e2e", "playwright-automation", "Generate automation suites", ["test-plan", "plan"]),
     ],
     "review": [("review", "clean-design-review", "Review the change set", [])],
     "upgrade": [
         ("discover", "reverse-engineering", "Map manifests, versions in use and upgrade blast radius", []),
         ("research", "docs-research", "Find target versions and breaking changes", ["discover"]),
-        ("upgrade", "application-upgrade", "Upgrade in small verified increments", ["discover", "research"]),
+        ("plan", "task-planning", "Plan the change: approach, files, tests and risks", ["discover", "research"]),
+        ("upgrade", "application-upgrade", "Upgrade in small verified increments", ["discover", "research", "plan"]),
         ("review", "clean-design-review", "Review the upgrade changes", ["upgrade"]),
         ("ship", "devsecops", "Scan and open PR", ["review"]),
     ],
@@ -71,7 +87,8 @@ TEMPLATES: dict[str, list[StepSpec]] = {
     "refactor": [
         ("discover", "reverse-engineering", "Map dependencies and hotspots", []),
         ("design", "system-design", "Target design + migration steps", ["discover"]),
-        ("implement", "code-generation", "Refactor behind passing tests", ["design"]),
+        ("plan", "task-planning", "Plan the change: approach, files, tests and risks", ["design"]),
+        ("implement", "code-generation", "Refactor behind passing tests", ["design", "plan"]),
         ("review", "clean-design-review", "Review", ["implement"]),
         ("ship", "devsecops", "Scan and open PR", ["review"]),
     ],
@@ -114,7 +131,7 @@ def task_inputs(state: RunState, goal: str, params: dict[str, Any] | None = None
     return {"task": task, "goal": goal, "params": params or {}}
 
 
-def validate_plan(steps: list[PlanStep], registry: SkillRegistry, *, max_steps: int) -> list[str]:
+def validate_plan(steps: list[PlanStep], registry: SkillRegistry, *, max_steps: int, kind: str) -> list[str]:
     errors: list[str] = []
     ids = [s.id for s in steps]
     if not steps:
@@ -141,17 +158,44 @@ def validate_plan(steps: list[PlanStep], registry: SkillRegistry, *, max_steps: 
             if d in indeg:
                 indeg[s.id] += 1
     q = deque(i for i, n in indeg.items() if n == 0)
-    seen = 0
+    order: list[str] = []
     while q:
         cur = q.popleft()
-        seen += 1
+        order.append(cur)
         for s in steps:
             if cur in s.depends_on:
                 indeg[s.id] -= 1
                 if indeg[s.id] == 0:
                     q.append(s.id)
-    if seen != len(steps):
+    if len(order) != len(steps):
         errors.append("plan contains a dependency cycle")
+    # the ordering rules walk the graph, so they only run once it is sound
+    return errors or _ordering_errors(steps, order, registry, kind)
+
+
+def _ordering_errors(steps: list[PlanStep], order: list[str], registry: SkillRegistry, kind: str) -> list[str]:
+    """Discovery comes before any code change, and devsecops comes after everything."""
+    by_id = {s.id: s for s in steps}
+    upstream: dict[str, set[str]] = {}  # step id -> every step it depends on, directly or not
+    for sid in order:
+        upstream[sid] = set()
+        for d in by_id[sid].depends_on:
+            upstream[sid] |= {d} | upstream[d]
+
+    errors: list[str] = []
+    if kind != "review":
+        discovery = {DISCOVERY_SKILL} | ({"incident-triage"} if kind == "incident" else set())
+        for s in steps:
+            if not registry.get(s.skill).writes_code or s.skill in DOCUMENT_ONLY_SKILLS:
+                continue
+            if not discovery & {by_id[d].skill for d in upstream[s.id]}:
+                errors.append(f"step '{s.id}': changes code, so it must depend on {' or '.join(sorted(discovery))}")
+
+    ships = [s.id for s in steps if s.skill == SHIP_SKILL]
+    if len(ships) > 1:
+        errors.append(f"only one {SHIP_SKILL} step is allowed, found {ships}")
+    elif ships and (missed := sorted(set(by_id) - upstream[ships[0]] - set(ships))):
+        errors.append(f"step '{ships[0]}': {SHIP_SKILL} must be last, but it does not depend on {missed}")
     return errors
 
 
@@ -225,7 +269,7 @@ class LLMPlanner:
                 )
                 for s in call.arguments["steps"]
             ]
-            errors = validate_plan(steps, registry, max_steps=self.max_steps)
+            errors = validate_plan(steps, registry, max_steps=self.max_steps, kind=state.request.kind)
             if not errors:
                 return steps, call.arguments.get("rationale", "")
             messages.append(
@@ -268,7 +312,7 @@ PLAN_SCHEMA: dict[str, Any] = {
 }
 
 
-def ensure_valid(steps: list[PlanStep], registry: SkillRegistry, max_steps: int) -> None:
-    errors = validate_plan(steps, registry, max_steps=max_steps)
+def ensure_valid(steps: list[PlanStep], registry: SkillRegistry, max_steps: int, kind: str) -> None:
+    errors = validate_plan(steps, registry, max_steps=max_steps, kind=kind)
     if errors:
         raise PlanInvalidError("; ".join(errors))
