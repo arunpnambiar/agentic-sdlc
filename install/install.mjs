@@ -96,6 +96,7 @@ export const TOOLS = {
 export const DEFAULT_TOOLS = ["copilot", "claude", "codex", "antigravity"];
 
 export const USAGE = `Usage: sdlc-factory-install [tool ...] [options]
+       sdlc-factory-install gate <command>     check a change (gate --help)
 
 Tools:  ${Object.keys(TOOLS).join(", ")}, all
         (default: ${DEFAULT_TOOLS.join(", ")})

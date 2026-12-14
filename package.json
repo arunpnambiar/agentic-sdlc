@@ -27,7 +27,7 @@
     "evals": "node scripts/routing-evals.mjs --min-rank1 0.85",
     "evals:behavior": "node scripts/behavior-evals.mjs",
     "site": "node scripts/build-site.mjs",
-    "test": "node --test tests/node/install.test.mjs tests/node/hooks.test.mjs tests/node/evals.test.mjs"
+    "test": "node --test tests/node/gate.test.mjs tests/node/install.test.mjs tests/node/hooks.test.mjs tests/node/evals.test.mjs"
   },
   "devDependencies": {
     "yaml": "^2.8.0"
