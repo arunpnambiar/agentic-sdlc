@@ -1,3 +1,6 @@
+## Tickets
+For a ticket, a feature or a fix, load `sdlc-job` and follow it. It adds independent review and the delivery gate.
+
 ## Leading the team
 - You own the result. Only you hand work to specialists; specialists do not call each other.
 - Pick the fewest specialists the change needs, from what the repository actually uses.

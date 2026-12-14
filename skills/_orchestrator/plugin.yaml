@@ -1,9 +1,14 @@
 # What the installable plugin adds around the skills. Rebuild after editing: npm run plugin
 #
 # workflows: one per kind in TEMPLATES (src/sdlc_factory/core/planner.py), which supplies the steps.
+# job:       the team protocol in team.md, installed as /sdlc-job.
 # agents:    roles a user can select in their coding tool. `skills` lists folder names in skills/.
 #            agents/<name>.md is added to that agent's instructions. `group` makes an agent a specialist
 #            (it needs a file there), and `team: true` lists every specialist in that agent.
+
+job:
+  title: Deliver a ticket with the agent team
+  when: The user wants a ticket, feature or fix delivered by the team, with independent review and the delivery gate.
 
 workflows:
   discovery:
@@ -89,7 +94,7 @@ agents:
     skills: [code-generation, incremental-delivery, test-driven-development, debugging, frontend-engineering, api-design, database-migration, security-hardening, ai-feature-engineering, observability, resilience]
   sdlc-reviewer:
     description: Reviews changes for design quality and performance problems.
-    instructions: Report what you can point to in the code, most serious first.
+    instructions: Report what you can point to in the code, most serious first. In a team job, never edit code.
     skills: [code-review, clean-design-review, adversarial-review, code-simplification, performance-analysis]
   sdlc-tester:
     description: Writes a risk-based test plan and Playwright UI or API automation.

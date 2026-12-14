@@ -65,6 +65,14 @@ test("every skill and agent is loadable by a coding tool", () => {
   for (const [, ref] of lead.matchAll(/^\d\. (sdlc-[a-z0-9-]+)/gm)) assert.ok(roles.has(ref), ref);
 });
 
+test("the team protocol is installed with the gate command filled in", () => {
+  const { skills, commands } = loadPlugin();
+  const job = skills.find((s) => s.name === "sdlc-job").files[0].text;
+  assert.match(job, /npx -y --allow-git=root github:arunpnambiar\/agentic-sdlc gate check/);
+  assert.doesNotMatch(job, /\{\{/);
+  assert.ok(commands.some((c) => c.file === "sdlc-job.toml"));
+});
+
 test("one command installs every tool and can be re-run", (t) => {
   const dir = sandbox(t);
   assert.equal(install([], dir).code, 0);
