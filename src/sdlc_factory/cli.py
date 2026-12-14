@@ -43,7 +43,7 @@ from sdlc_factory.llm.http_providers import create_provider, provider_problem
 from sdlc_factory.mcp.approvals import ApprovalBroker, AutoDenyBroker, ConsoleBroker
 from sdlc_factory.mcp.config import MCPConfig
 from sdlc_factory.mcp.gateway import MCPGateway
-from sdlc_factory.mcp.policy import PolicyEngine
+from sdlc_factory.mcp.policy import Environment, PolicyEngine
 from sdlc_factory.observability.logging import configure_logging
 from sdlc_factory.observability.tracing import configure_tracing
 from sdlc_factory.persistence.store import SQLiteStateStore
@@ -136,7 +136,7 @@ async def _tools(args: argparse.Namespace) -> int:
 
 @contextlib.asynccontextmanager
 async def _orchestrator(
-    args: argparse.Namespace, environment: str, planner: Planner | None = None
+    args: argparse.Namespace, environment: Environment, planner: Planner | None = None
 ) -> AsyncIterator[Orchestrator]:
     """A connected orchestrator. Without an explicit planner the LLM planner decides the DAG."""
     from sdlc_factory.core.orchestrator import Orchestrator, OrchestratorSettings  # noqa: PLC0415

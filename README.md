@@ -10,6 +10,9 @@ Each one comes with checks a machine runs on the result (289 in all), so "done" 
 > **Status: alpha (v0.2).** Tested with automated tests, stand-in servers and a scripted model. **Not yet validated
 > against live MCP servers or a live model.** See [Status and limitations](#status-and-limitations).
 
+**Start here:** [Autonomous SDLC Agent Team](#autonomous-sdlc-agent-team) ·
+[Install for your tool](#use-it-in-your-application) · [Run it from the terminal](#run-it-from-the-terminal)
+
 ```
  DEFINE  ->  PLAN  ->  BUILD  ->  VERIFY  ->  REVIEW  ->  SHIP
  /sdlc-spec  /sdlc-plan  /sdlc-build  /sdlc-test  /sdlc-review  /sdlc-ship
@@ -24,9 +27,209 @@ Each one comes with checks a machine runs on the result (289 in all), so "done" 
 
 The engine enforces this. In coding tools it is an instruction to the model.
 
+## Autonomous SDLC Agent Team
+
+One lead, `sdlc-lead`, and 42 specialists. You give the lead a job. It picks the workflow, writes a plan, waits
+for your approval, hands work to the specialists and checks each result.
+
+| Group | Agents (all start with `sdlc-`) |
+| --- | --- |
+| Lead | `lead` |
+| Understand and design | `reverse-engineer`, `architect`, `system-designer`, `api-designer`, `database` |
+| Build | `developer`, `ai-engineer`, `upgrader` |
+| Check | `reviewer`, `tester`, `security-auditor`, `performance-auditor`, `accessibility-auditor` |
+| Ship and support | `devops`, `documenter`, `incident-responder` |
+| Languages | `javascript`, `typescript`, `python`, `java`, `csharp`, `cpp`, `c`, `rust`, `go`, `php`, `kotlin`, `html-css`, `shell` |
+| Frameworks | `react`, `nextjs`, `angular`, `vue`, `svelte`, `nodejs`, `fastapi`, `django`, `flask`, `spring-boot`, `aspnet`, `laravel`, `wordpress` |
+
+[Which agent to use](docs/AGENTS.md). Agents are installed for GitHub Copilot, Claude Code, Codex, Cursor and
+Antigravity. You need Node.js 18.3+ and git.
+
+### Step 1: open a terminal in your application's folder
+
+```bash
+cd /path/to/your/app
+```
+
+### Step 2: install the team (copy the line for your tool)
+
+GitHub Copilot
+
+```bash
+npx -y --allow-git=root github:arunpnambiar/agentic-sdlc copilot
+```
+
+Claude Code
+
+```bash
+npx -y --allow-git=root github:arunpnambiar/agentic-sdlc claude
+```
+
+Cursor
+
+```bash
+npx -y --allow-git=root github:arunpnambiar/agentic-sdlc cursor
+```
+
+OpenAI Codex
+
+```bash
+npx -y --allow-git=root github:arunpnambiar/agentic-sdlc codex
+```
+
+Google Antigravity
+
+```bash
+npx -y --allow-git=root github:arunpnambiar/agentic-sdlc antigravity
+```
+
+Then reload or restart the tool.
+
+### Step 3: document your application (first time only)
+
+Paste into the chat (in Codex, type `$sdlc-baseline`):
+
+```text
+/sdlc-baseline
+```
+
+It reads the code and writes the architecture, API, data model, business logic and module notes to
+`docs/baseline/`.
+
+### Step 4: give the lead a job
+
+In VS Code, pick `sdlc-lead` in the agent list first. In other tools, name it in your message:
+
+```text
+Use the sdlc-lead agent to add saved cards to checkout. Show me the plan first.
+```
+
+### Step 5: read the plan, then revise it or approve it
+
+The plan is in `tasks/plan.md`. Ask for changes as often as you like:
+
+```text
+Revise the plan: also handle an expired card.
+```
+
+No code should change until you approve:
+
+```text
+I approve the plan. Set it to Status: approved and implement it.
+```
+
+### Step 6: review before you merge
+
+```text
+/sdlc-review
+```
+
+```text
+/sdlc-ship
+```
+
+### Ask one specialist directly
+
+```text
+Use the sdlc-python agent to fix the failing test in tests/test_orders.py.
+```
+
+```text
+Use the sdlc-react agent to add loading and error states to the cart page.
+```
+
+```text
+Use the sdlc-database agent to check the indexes behind the order history query.
+```
+
+```text
+Use the sdlc-security-auditor agent to review the login flow. Do not change code.
+```
+
+In coding tools, plan-first is an instruction to the model, and the lead can only hand work to specialists if the
+tool can run agents (otherwise it tells you which one to select). The agents have not yet been tried inside these
+tools.
+
+### Run it from the terminal
+
+The Python engine runs a job on its own with your model API key, stops at the plan, then implements and verifies
+after you approve. It runs the skills, not the specialist agents above.
+
+**1. Install the engine once**, in a folder outside your application (needs [uv](https://docs.astral.sh/uv/)):
+
+```bash
+git clone https://github.com/arunpnambiar/agentic-sdlc
+uv tool install --editable "./agentic-sdlc[anthropic]"
+```
+
+**2. Set your API key.** macOS and Linux:
+
+```bash
+export ANTHROPIC_API_KEY="your-key"
+```
+
+Windows PowerShell:
+
+```powershell
+$env:ANTHROPIC_API_KEY = "your-key"
+```
+
+[OpenAI, Gemini and compatible endpoints](docs/FORKING.md#route-2-the-factory-runs-the-agents) work too.
+
+**3. Start a job.** It stops at the plan (exit code 3) and prints where the plan file is:
+
+```bash
+sdlc-factory start /path/to/your/app --kind bugfix --title "Checkout total is off by one"
+```
+
+**4. Revise the plan** (optional, repeat as needed). Use the run id that `start` printed, from the same folder:
+
+```bash
+sdlc-factory revise <run-id> --feedback "also handle an empty basket"
+```
+
+**5. Approve.** It implements, verifies and reviews:
+
+```bash
+sdlc-factory go <run-id>
+```
+
+**6. Check the changes**, then merge them. Your checkout is untouched until you do:
+
+```bash
+git -C /path/to/your/app diff HEAD...factory/<run-id>
+```
+
+```bash
+git -C /path/to/your/app merge factory/<run-id>
+```
+
+Kinds: `discovery`, `specify`, `feature`, `bugfix`, `incident`, `refactor`, `tests`, `review`, `upgrade`,
+`document`, `performance`, `launch`. `feature` and `upgrade` also need `CONTEXT7_API_KEY`. Add `--interactive`
+to approve in the same session, or `--auto-approve` to skip the stop. The engine runs your project's build and
+test commands, so only point it at code you trust.
+
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/arunpnambiar/agentic-sdlc)
+
+Details, the GitHub Actions workflow and forking: **[docs/FORKING.md](docs/FORKING.md)**.
+
 ## Use it in your application
 
 ![Install, then a proof run that fails on a missing test and passes once the test is added](docs/images/demo.gif)
+
+The commands in the recording. Install (today it reports 68 skills and workflows and 43 agents; the recording is
+older):
+
+```bash
+npx -y --allow-git=root github:arunpnambiar/agentic-sdlc cursor
+```
+
+Check the agent's work. This needs the [Python package](#run-it-from-the-terminal), and the result file that the
+skill writes:
+
+```bash
+sdlc-factory prove debugging --result .sdlc/debugging.json
+```
 
 You need Node.js 18.3+ and git. No API key and no MCP server: your coding tool supplies the model.
 
@@ -48,7 +251,12 @@ the installed file layout is tested, and the steps follow each tool's documentat
 npx -y --allow-git=root github:arunpnambiar/agentic-sdlc copilot
 ```
 
-In VS Code, reload the window, open Chat in **Agent** mode and type `/sdlc-debug <what is wrong>`.
+In VS Code, reload the window, open Chat in **Agent** mode and type:
+
+```text
+/sdlc-debug checkout total is off by one
+```
+
 Type `/` to see every command, or pick an `sdlc-*` agent from the agent list. In Copilot CLI, `/skills` lists what
 is installed. Files go to `.github/`.
 
@@ -60,8 +268,13 @@ is installed. Files go to `.github/`.
 npx -y --allow-git=root github:arunpnambiar/agentic-sdlc cursor
 ```
 
-Reload the window, open **Agent** chat and type `/sdlc-debug <what is wrong>`. Cursor also picks skills by itself
-when your request matches. Files go to `.cursor/`.
+Reload the window, open **Agent** chat and type:
+
+```text
+/sdlc-debug checkout total is off by one
+```
+
+Cursor also picks skills by itself when your request matches. Files go to `.cursor/`.
 
 ### Claude Code
 
@@ -71,7 +284,13 @@ when your request matches. Files go to `.cursor/`.
 npx -y --allow-git=root github:arunpnambiar/agentic-sdlc claude          # add --hooks for the safety hooks
 ```
 
-Start a new session and type `/sdlc-debug <what is wrong>`. Files go to `.claude/`.
+Start a new session and type:
+
+```text
+/sdlc-debug checkout total is off by one
+```
+
+Files go to `.claude/`.
 
 ### OpenAI Codex
 
@@ -81,8 +300,14 @@ Start a new session and type `/sdlc-debug <what is wrong>`. Files go to `.claude
 npx -y --allow-git=root github:arunpnambiar/agentic-sdlc codex --only debug,debugging,review,code-review,test,test-driven-development
 ```
 
-Restart Codex, then type `$sdlc-debug <what is wrong>`, or run `/skills`. Install a small set as above: Codex caps
-the size of its skill list, and with everything installed it may shorten descriptions or leave skills out.
+Restart Codex, then type this, or run `/skills`:
+
+```text
+$sdlc-debug checkout total is off by one
+```
+
+The small set above has no agents. Codex caps the size of its skill list, so with everything installed (as the
+agent team needs) it may shorten descriptions or leave skills out.
 
 ### Devin Desktop (formerly Windsurf)
 
@@ -92,8 +317,13 @@ the size of its skill list, and with everything installed it may shorten descrip
 npx -y --allow-git=root github:arunpnambiar/agentic-sdlc windsurf
 ```
 
-Reload the app and ask for a skill by name: *"Use the sdlc-debugging skill: ..."*. Devin Desktop still reads
-`.windsurf/skills/`.
+Reload the app and ask for a skill by name:
+
+```text
+Use the sdlc-debugging skill: checkout total is off by one
+```
+
+Devin Desktop still reads `.windsurf/skills/`.
 
 ### Antigravity, OpenCode, Kiro and Command Code
 
@@ -103,7 +333,11 @@ Reload the app and ask for a skill by name: *"Use the sdlc-debugging skill: ..."
 npx -y --allow-git=root github:arunpnambiar/agentic-sdlc antigravity     # or: opencode | kiro | commandcode
 ```
 
-Restart the tool and ask for a skill by name. Antigravity also offers the `/sdlc-` commands.
+Restart the tool and ask for a skill by name (Antigravity also offers the `/sdlc-` commands):
+
+```text
+Use the sdlc-debugging skill: checkout total is off by one
+```
 
 ### Gemini CLI
 
@@ -130,7 +364,7 @@ and paid API keys; otherwise install for `antigravity`.
 
 ![Command, skill, work, result, proof, then your review](docs/images/how-it-works.png)
 
-Automatic proof needs the Python package (from a clone: `pip install .`). Without it the agent works through the
+Automatic proof needs the [Python package](#run-it-from-the-terminal) (from a clone: `pip install -e .`). Without it the agent works through the
 same checklist and says it was not machine-checked.
 
 ### Options
@@ -172,6 +406,7 @@ copilot plugin install sdlc-factory@agentic-sdlc
 | `/sdlc-interview` | Interview me about what to build |
 | `/sdlc-spec` | Write the specification first |
 | `/sdlc-plan` | Break the spec into tasks |
+| `/sdlc-baseline` | Reverse engineer and document this repository |
 | `/sdlc-build` | Build the plan in verified slices |
 | `/sdlc-test` | Prove it works with tests |
 | `/sdlc-debug` | Find and fix the root cause |
@@ -262,37 +497,6 @@ Longer jobs run as workflows, `/sdlc-<name>-workflow`: `discovery`, `feature`, `
 | [deprecation-migration](skills/deprecation-migration/SKILL.md) | An old system, API, flag or dependency is being replaced or removed. |
 | [documentation](skills/documentation/SKILL.md) | The request is to document a repository, write onboarding or architecture notes, or refresh a stale README. |
 | [baseline-docs](skills/baseline-docs/SKILL.md) | A repository has no baseline documents in docs/baseline/, or they are behind the code. |
-
-## Agents
-
-43 agents, led by `sdlc-lead`:
-
-- **Roles:** `sdlc-reverse-engineer`, `sdlc-architect`, `sdlc-developer`, `sdlc-reviewer`, `sdlc-tester`, `sdlc-devops`, `sdlc-upgrader`, `sdlc-documenter`, `sdlc-incident-responder`, `sdlc-security-auditor`, `sdlc-performance-auditor`, `sdlc-accessibility-auditor`.
-- **Languages:** JavaScript, TypeScript, Python, Java, C#, C++, C, Rust, Go, PHP, Kotlin, HTML and CSS, Bash and PowerShell.
-- **Frameworks:** React, Next.js, Angular, Vue, Svelte, Node.js, FastAPI, Django, Flask, Spring Boot, ASP.NET, Laravel, WordPress.
-- **Data and design:** database, system design, API design, AI features.
-
-See [which to use](docs/AGENTS.md).
-
-## Or let the factory drive the agents
-
-With an Anthropic, OpenAI, Gemini or compatible API key, the Python engine adds orchestration, approval gates
-and verify-and-rollback:
-
-```bash
-sdlc-factory start /path/to/your/app --kind bugfix --title "..."   # stops at the plan
-sdlc-factory revise <run-id> --feedback "also handle an empty basket"
-sdlc-factory go <run-id>                                            # approve: implement, verify, review
-```
-
-Add `--interactive` to approve or revise in the terminal, or `--auto-approve` to skip the stop.
-
-[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/arunpnambiar/agentic-sdlc)
-
-Details, the Actions workflow and forking: **[docs/FORKING.md](docs/FORKING.md)**.
-
-Built on the official MCP Python SDK. Stacks are detected from manifests, conventions and build gates are YAML
-packs, and run state is persisted so a run can resume.
 
 ## Quick start (development)
 
